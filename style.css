@@ -1,0 +1,127 @@
+/* =========================================================================
+WORD QUEST 英語勇者傳說 - 清爽童趣 RPG 樣式表 (方案 B 清晰教科書標準體)
+========================================================================= */
+
+:root {
+--bg-sky: #e0f2fe;
+--bg-cream: #fffdf7;
+--panel-white: #ffffff;
+--panel-soft: #f0f9ff;
+--border-wood: #d97706;
+--border-slate: #cbd5e1;
+--accent-gold: #f59e0b;
+--accent-green: #10b981;
+--accent-blue: #0284c7;
+--accent-rose: #f43f5e;
+--text-main: #1e293b;
+--text-muted: #64748b;
+}
+
+{
+box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+}
+
+body {
+font-family: 'Plus Jakarta Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 38%, #fef9c3 100%);
+color: var(--text-main);
+margin: 0;
+padding: 0;
+min-height: 100vh;
+overflow-x: hidden;
+user-select: none;
+}
+
+.font-title {
+font-family: 'Poppins', 'Noto Sans TC', sans-serif;
+letter-spacing: 0.02em;
+}
+
+.font-en {
+font-family: 'Plus Jakarta Sans', 'Poppins', sans-serif;
+}
+
+.dq-window {
+background: #ffffff;
+border: 3px solid #f59e0b;
+border-radius: 1.25rem;
+box-shadow: 0 8px 0 #fde68a, 0 12px 24px rgba(14, 116, 144, 0.12);
+position: relative;
+}
+
+.dq-window-blue {
+background: #f8fafc;
+border: 3px solid #38bdf8;
+border-radius: 1.25rem;
+box-shadow: 0 6px 0 #bae6fd, 0 10px 20px rgba(2, 132, 199, 0.1);
+}
+
+.dq-btn {
+font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+font-weight: 800;
+border: 2px solid rgba(15, 23, 42, 0.12);
+border-radius: 0.9rem;
+box-shadow: 0 4px 0 rgba(15, 23, 42, 0.15);
+transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+cursor: pointer;
+}
+
+.dq-btn:hover {
+filter: brightness(1.04);
+}
+
+.dq-btn:active {
+transform: translateY(3px);
+box-shadow: 0 1px 0 rgba(15, 23, 42, 0.15);
+}
+
+@keyframes slimeBounce {
+0%, 100% { transform: translateY(0) scale(1, 1); }
+45% { transform: translateY(-10px) scale(0.95, 1.06); }
+75% { transform: translateY(2px) scale(1.06, 0.94); }
+}
+
+.animate-monster {
+animation: slimeBounce 2s infinite ease-in-out;
+}
+
+@keyframes screenShake {
+0%, 100% { transform: translate(0, 0); }
+20% { transform: translate(-8px, 4px); }
+40% { transform: translate(8px, -4px); }
+60% { transform: translate(-6px, -3px); }
+80% { transform: translate(6px, 3px); }
+}
+
+.animate-shake {
+animation: screenShake 0.35s ease-in-out;
+}
+
+@keyframes slashFlash {
+0% { opacity: 0; transform: scale(0.6) rotate(-15deg); }
+40% { opacity: 1; transform: scale(1.15) rotate(0deg); }
+100% { opacity: 0; transform: scale(1.3) rotate(8deg); }
+}
+
+.animate-slash {
+animation: slashFlash 0.4s ease-out forwards;
+}
+
+@keyframes floatDmg {
+0% { opacity: 1; transform: translateY(0) scale(0.8); }
+30% { opacity: 1; transform: translateY(-18px) scale(1.2); }
+100% { opacity: 0; transform: translateY(-42px) scale(1); }
+}
+
+.animate-dmg {
+animation: floatDmg 0.85s ease-out forwards;
+}
+
+#world-canvas {
+image-rendering: pixelated;
+touch-action: none;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
