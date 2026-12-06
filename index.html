@@ -286,15 +286,6 @@
                  class="font-en w-full px-3.5 py-2.5 rounded-xl border-2 border-sky-300 focus:outline-none focus:border-amber-500 text-sm font-bold text-slate-900 tracking-widest" />
         </div>
 
-        <details class="mt-1 bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-xs">
-          <summary class="font-extrabold text-slate-700 cursor-pointer">⚙️ 部署到 GitHub Pages 時貼上自己的設定（選填）</summary>
-          <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
-            若您將此網頁部署到自己的 GitHub Pages，請將 Firebase 專案的 <code class="bg-slate-200 px-1 rounded">firebaseConfig</code> JSON 貼在下方，或直接修改 <code class="bg-slate-200 px-1 rounded">index.html</code> 最下方 <code class="bg-slate-200 px-1 rounded">&lt;script type="module"&gt;</code> 中的 <code class="bg-slate-200 px-1 rounded">CUSTOM_FIREBASE_CONFIG</code>：
-          </p>
-          <textarea id="input-custom-config" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'
-                    class="font-en w-full mt-1.5 p-2 rounded-lg border border-slate-300 text-[11px] bg-white text-slate-800"></textarea>
-        </details>
-
         <div class="flex items-center justify-end gap-2 mt-2">
           <button type="button" onclick="closeHeroAccountModal()" class="dq-btn px-4 py-2 bg-slate-200 text-slate-700 text-xs sm:text-sm">稍後再說</button>
           <button type="submit" class="dq-btn px-5 py-2 bg-emerald-500 text-white text-xs sm:text-sm">☁️ 登入並同步進度</button>
@@ -304,6 +295,16 @@
   </div>
 
   <!-- 依序載入目錄與全部分批單字資料庫 -->
+  <script>
+    // 預先定義全域安全介面，避免按鈕在外部腳本載入完成前點擊或單檔預覽時發生 ReferenceError
+    window.openHeroAccountModal = function () {
+      if (typeof stopAllSpeech === 'function') stopAllSpeech();
+      document.getElementById('account-modal')?.classList.remove('hidden');
+    };
+    window.closeHeroAccountModal = function () {
+      document.getElementById('account-modal')?.classList.add('hidden');
+    };
+  </script>
   <script src="data/catalog.js"></script>
   <script src="data/vocab_ch01_03.js"></script>
   <script src="data/vocab_ch04_09.js"></script>

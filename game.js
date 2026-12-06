@@ -202,7 +202,8 @@ function initChapterSelector() {
   sel.innerHTML = catalog.map(c => {
     const firstU = c.units[0].u;
     const lastU = c.units[c.units.length - 1].u;
-    const statusTag = c.ch <= 3 ? '✅滿編完整' : '✅已擴充詞庫';
+    //const statusTag = c.ch <= 3 ? '✅滿編完整' : '✅已擴充詞庫';
+    const statusTag = '✅滿編完整';
     return `<option value="${c.ch}">${c.title} (Unit ${firstU}～${lastU}) [${statusTag}]</option>`;
   }).join('');
   sel.value = String(state.jrChapter || 1);
