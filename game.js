@@ -490,7 +490,7 @@ function openDojoForCurrentNode() {
   mmContainer.innerHTML = `
     <div class="text-center mb-2">
       <span class="inline-block px-4 py-1.5 rounded-full bg-amber-400 text-slate-900 font-extrabold text-xs sm:text-sm shadow-xs">
-        🧠 核心主題心智圖：${node ? node.title : ''}（共 ${words.length} 個完整單字）
+        🧠 核心主題心智圖：${node ? node.title : ''}（共 ${words.length} 個單字）
       </span>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -1231,9 +1231,24 @@ function buyItem(itemId) {
 }
 
 function saveGameProgress() {
+  try {
+    localStorage.setItem('WORD_QUEST_LOCAL_SAVE_V1', JSON.stringify(state));
+  } catch (e) {}
   if (typeof window.syncStateToCloud === 'function') {
     window.syncStateToCloud();
   }
+}
+
+function loadLocalBackupProgress() {
+  try {
+    const raw = localStorage.getItem('WORD_QUEST_LOCAL_SAVE_V1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+      }
+    }
+  } catch (e) {}
 }
 
 window.getGameState = function () {
@@ -1243,6 +1258,9 @@ window.getGameState = function () {
 window.applyLoadedGameState = function (loaded) {
   if (!loaded || typeof loaded !== 'object') return;
   state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), loaded);
+  try {
+    localStorage.setItem('WORD_QUEST_LOCAL_SAVE_V1', JSON.stringify(state));
+  } catch (e) {}
   updateHUD();
   selectNode(currentUnitId);
   renderStageCards();
@@ -1319,9 +1337,10 @@ window.addEventListener('resize', () => {
 });
 
 window.onload = function () {
+  loadLocalBackupProgress();
   initChapterSelector();
   setupMapInteractions();
   updateHUD();
-  selectNode(1);
+  selectNode(state.route === 'jr' ? (getCurrentMapNodes()[0]?.unit || 1) : 1);
   renderWorldMap();
 };

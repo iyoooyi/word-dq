@@ -74,7 +74,7 @@
               </select>
             </div>
             <span id="jr-chapter-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
-              ✅ 本章全部單元單字已 100% 完整收錄
+              ✅ Ch.1～Ch.3 全單元單字已 100% 完整收錄
             </span>
           </div>
         </div>
@@ -303,7 +303,7 @@
     </div>
   </div>
 
-  <!-- 正確相對路徑載入全書目錄、各批次單字庫與核心遊戲引擎 -->
+  <!-- 依序載入目錄與全部分批單字資料庫 -->
   <script src="data/catalog.js"></script>
   <script src="data/vocab_ch01_03.js"></script>
   <script src="data/vocab_ch04_09.js"></script>
@@ -312,9 +312,9 @@
   <script src="data/vocab_ch22_30.js"></script>
   <script src="data/vocab_senior.js"></script>
   <script>
-    // 將各分批單字檔彙整為完整 VOCAB_DB
+    // 合併所有分批詞庫為完整的 window.VOCAB_DB
     window.VOCAB_DB = [
-      ...(window.VOCAB_CH01_03 || window.VOCAB_DB || []),
+      ...(window.VOCAB_DB || []),
       ...(window.VOCAB_CH04_09 || []),
       ...(window.VOCAB_CH10_15 || []),
       ...(window.VOCAB_CH16_21 || []),
@@ -322,15 +322,17 @@
       ...(window.VOCAB_SENIOR || [])
     ];
   </script>
+
+  <!-- 核心遊戲邏輯引擎 -->
   <script src="game.js"></script>
 
+  <!-- Firebase 跨裝置雲端存檔與同步引擎 -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // 【Firebase Config 位置說明】
-    // 已移至 index.html 最下方的 <script type="module"> 區塊內，將 null 替換為您的 firebaseConfig 物件即可。
+    // 部署到自己的 GitHub Pages 時，請將 Firebase 專案的 firebaseConfig 物件貼在下方取代 null
     const CUSTOM_FIREBASE_CONFIG = {
   apiKey: "AIzaSyDpypHLOcz61HuImgu6-lr7vZ9h2lMAS6U",
   authDomain: "word-dqr.firebaseapp.com",
@@ -341,14 +343,8 @@
 };
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'word-quest-rpg';
-    let fbApp = null;
-    let fbAuth = null;
-    let fbDb = null;
-    let fbUser = null;
-    let activeHeroProfileId = null;
-    let activeHeroPin = null;
-    let unsubscribeCloudSync = null;
-    let isApplyingRemoteSnapshot = false;
+    let fbApp = null, fbAuth = null, fbDb = null, fbUser = null;
+    let activeHeroProfileId = null, activeHeroPin = null, unsubscribeCloudSync = null, isApplyingRemoteSnapshot = false;
 
     function resolveFirebaseConfig() {
       if (CUSTOM_FIREBASE_CONFIG) return CUSTOM_FIREBASE_CONFIG;
@@ -368,36 +364,29 @@
       if (!cfg) {
         if (statusBanner) {
           statusBanner.className = 'mt-2.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800';
-          statusBanner.textContent = '狀態：尚未偵測到外部設定（貼上設定後即可啟用跨裝置雲端同步）。';
+          statusBanner.textContent = '狀態：已啟用本機自動存檔；貼上設定後即可啟用跨裝置雲端同步。';
         }
         return false;
       }
-
       try {
         if (!fbApp) {
           fbApp = initializeApp(cfg);
           fbAuth = getAuth(fbApp);
           fbDb = getFirestore(fbApp);
         }
-
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           await signInWithCustomToken(fbAuth, __initial_auth_token);
         } else if (!fbAuth.currentUser) {
           await signInAnonymously(fbAuth);
         }
-
         fbUser = fbAuth.currentUser;
-        onAuthStateChanged(fbAuth, (user) => {
-          fbUser = user;
-        });
-
+        onAuthStateChanged(fbAuth, (user) => { fbUser = user; });
         if (statusBanner) {
           statusBanner.className = 'mt-2.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800';
           statusBanner.textContent = '✅ 已成功連線至雲端冒險公會！輸入勇者代號即可同步進度。';
         }
         return true;
       } catch (err) {
-        console.error('Cloud init error:', err);
         if (statusBanner) {
           statusBanner.className = 'mt-2.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800';
           statusBanner.textContent = `❌ 雲端連線失敗：${err.message}`;
@@ -410,22 +399,18 @@
       if (!fbDb || !fbUser || !activeHeroProfileId || isApplyingRemoteSnapshot) return;
       try {
         const docRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'word_quest_heroes', activeHeroProfileId);
-        const payload = {
+        await setDoc(docRef, {
           heroId: activeHeroProfileId,
           pin: activeHeroPin,
           updatedAt: Date.now(),
           saveData: JSON.stringify(window.getGameState())
-        };
-        await setDoc(docRef, payload, { merge: true });
-      } catch (err) {
-        console.error('Save cloud error:', err);
-      }
+        }, { merge: true });
+      } catch (err) {}
     };
 
     window.loginWithHeroCode = async function () {
       const rawId = (document.getElementById('input-hero-id')?.value || '').trim().toLowerCase();
       const rawPin = (document.getElementById('input-hero-pin')?.value || '').trim();
-
       if (!/^[a-z0-9_-]{3,20}$/.test(rawId)) {
         window.showModal('⚠️ 勇者代號格式不符', '請輸入 3～20 碼英文字母或數字（例如 <b class="font-en">leo2026</b>）。');
         return;
@@ -434,17 +419,14 @@
         window.showModal('⚠️ PIN 碼格式不符', '請輸入 <b>4 位數字</b> 作為秘密 PIN 碼（例如 <b>1234</b>）。');
         return;
       }
-
       const ready = await initCloudEngine();
       if (!ready || !fbUser) {
-        window.showModal('☁️ 尚未設定雲端金鑰', '請在下方展開「部署到 GitHub Pages 時貼上自己的設定」填入您的專案設定 JSON，即可開始跨裝置同步！');
+        window.showModal('☁️ 尚未設定雲端金鑰', '目前已自動儲存於本機瀏覽器；若要跨裝置同步，請在下方展開設定填入您的專案設定 JSON。');
         return;
       }
-
       try {
         const docRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'word_quest_heroes', rawId);
         const snap = await getDoc(docRef);
-
         if (snap.exists()) {
           const data = snap.data();
           if (data.pin && data.pin !== rawPin) {
@@ -458,17 +440,12 @@
           }
         } else {
           await setDoc(docRef, {
-            heroId: rawId,
-            pin: rawPin,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
+            heroId: rawId, pin: rawPin, createdAt: Date.now(), updatedAt: Date.now(),
             saveData: JSON.stringify(window.getGameState())
           });
         }
-
         activeHeroProfileId = rawId;
         activeHeroPin = rawPin;
-
         if (unsubscribeCloudSync) unsubscribeCloudSync();
         unsubscribeCloudSync = onSnapshot(docRef, (liveSnap) => {
           if (!liveSnap.exists()) return;
@@ -478,26 +455,20 @@
             window.applyLoadedGameState(JSON.parse(liveData.saveData));
             isApplyingRemoteSnapshot = false;
           }
-        }, (err) => {
-          console.error('Realtime sync error:', err);
-        });
-
+        }, () => {});
         const syncBtn = document.getElementById('hud-sync-btn');
         if (syncBtn) {
           syncBtn.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-400 text-[11px] font-extrabold transition';
           syncBtn.textContent = `☁️ 勇者 ${rawId}（已同步）`;
         }
         window.closeHeroAccountModal();
-        window.showModal('🎉 雲端冒險同步成功！', `歡迎回來，勇者 <b class="font-en text-sky-700">${rawId}</b>！<br>之後您的金幣、裝備、通關進度與補考紀錄都會自動儲存至雲端，換手機或平板登入同一組代號與 PIN 碼即可接續冒險！`);
+        window.showModal('🎉 雲端冒險同步成功！', `歡迎回來，勇者 <b class="font-en text-sky-700">${rawId}</b>！之後您的金幣、裝備、通關進度與補考紀錄都會自動同步。`);
       } catch (err) {
-        console.error('Hero login error:', err);
         window.showModal('❌ 同步發生錯誤', `無法讀取雲端冒險紀錄：${err.message}`);
       }
     };
 
-    window.addEventListener('load', () => {
-      initCloudEngine();
-    });
+    window.addEventListener('load', () => { initCloudEngine(); });
   </script>
 </body>
 </html>
