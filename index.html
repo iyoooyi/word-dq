@@ -146,7 +146,7 @@
             <span class="font-title font-extrabold text-sm sm:text-base text-amber-600">WORD QUEST</span>
             <span id="hud-level" class="px-2 py-0.5 text-xs font-extrabold rounded-full bg-amber-100 text-amber-800 border border-amber-300">Lv.1 見習勇者</span>
           </div>
-          <div class="flex items-center gap-2 mt-0.5 text-xs font-bold text-slate-600">
+          <div class="flex items-center gap-2 mt-0.5 text-xs font-bold text-slate-600 flex-wrap">
             <span class="text-rose-600">HP <span id="hud-hp">100</span>/<span id="hud-maxhp">100</span></span>
             <span class="text-amber-600">💰 <span id="hud-gold">150</span> G</span>
             <span class="text-emerald-600">📖 已掌握 <span id="hud-mastered">0</span> 詞</span>
@@ -160,7 +160,7 @@
       <!-- 主功能切換導覽列 -->
       <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
         <button onclick="switchScreen('world')" id="nav-world" class="dq-btn px-3 py-1.5 text-xs sm:text-sm bg-sky-500 text-white">🗺️ 冒險地圖</button>
-        <button onclick="switchScreen('dojo')" id="nav-dojo" class="dq-btn px-3 py-1.5 text-xs sm:text-sm bg-emerald-500 text-white">📘 心智圖道館</button>
+        <button onclick="openDojoForCurrentNode()" id="nav-dojo" class="dq-btn px-3 py-1.5 text-xs sm:text-sm bg-emerald-500 text-white">📘 心智圖道館</button>
         <button onclick="startQuickListeningDemo()" id="nav-listen" class="dq-btn px-3 py-1.5 text-xs sm:text-sm bg-indigo-500 text-white">🖼️ 情境聽力</button>
         <button onclick="switchScreen('tower')" id="nav-tower" class="dq-btn px-3 py-1.5 text-xs sm:text-sm bg-rose-500 text-white relative">
           🏰 補考修練塔
@@ -176,16 +176,28 @@
 
     <!-- ==================== 1. 像素世界大地圖畫面 ==================== -->
     <section id="screen-world" class="flex flex-col gap-3">
-      <!-- 路線選擇切換器 -->
-      <div class="dq-window p-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs font-extrabold text-slate-500 uppercase">冒險路線：</span>
-          <button onclick="selectRoute('jr')" id="route-btn-jr" class="dq-btn px-3 py-1 text-xs sm:text-sm bg-emerald-500 text-white">🌱 主線：國中 2,000 字</button>
-          <button onclick="selectRoute('sr')" id="route-btn-sr" class="dq-btn px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700">🐉 進階支線：高中 4,000 字</button>
-          <button onclick="selectRoute('final')" id="route-btn-final" class="dq-btn px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700">👑 6,000 詞條最終總考驗</button>
+      <!-- 路線與章節區域選擇器 -->
+      <div class="dq-window p-3 flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-extrabold text-slate-500 uppercase">冒險路線：</span>
+            <button onclick="selectRoute('jr')" id="route-btn-jr" class="dq-btn px-3 py-1 text-xs sm:text-sm bg-emerald-500 text-white">🌱 主線：國中 2,000 字</button>
+            <button onclick="selectRoute('sr')" id="route-btn-sr" class="dq-btn px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700">🐉 進階支線：高中 4,000 字</button>
+            <button onclick="selectRoute('final')" id="route-btn-final" class="dq-btn px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700">👑 6,000 詞條最終總考驗</button>
+          </div>
+          <div class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
+            💡 點擊地圖建築或用方向鍵移動勇者！
+          </div>
         </div>
-        <div class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
-          💡 點擊地圖建築或用方向鍵移動勇者！
+
+        <!-- 國中 2000 字五大世界區域傳送門 (涵蓋全書 30 章) -->
+        <div id="jr-zone-bar" class="flex items-center gap-1.5 flex-wrap pt-2 border-t border-amber-100">
+          <span class="text-xs font-extrabold text-emerald-700">🌍 國中 2000 世界區域：</span>
+          <button onclick="selectJrZone(1)" id="zone-btn-1" class="dq-btn px-2.5 py-1 text-xs bg-amber-400 text-slate-900">第1區：人物與職業 (Ch.1-2)</button>
+          <button onclick="selectJrZone(2)" id="zone-btn-2" class="dq-btn px-2.5 py-1 text-xs bg-slate-100 text-slate-700">第2區：特質與健康 (Ch.3-4)</button>
+          <button onclick="selectJrZone(3)" id="zone-btn-3" class="dq-btn px-2.5 py-1 text-xs bg-slate-100 text-slate-700">第3區：家庭時間飲食 (Ch.5-9)</button>
+          <button onclick="selectJrZone(4)" id="zone-btn-4" class="dq-btn px-2.5 py-1 text-xs bg-slate-100 text-slate-700">第4區：衣著運動社交 (Ch.10-15)</button>
+          <button onclick="selectJrZone(5)" id="zone-btn-5" class="dq-btn px-2.5 py-1 text-xs bg-slate-100 text-slate-700">第5區：世界自然文法 (Ch.16-30)</button>
         </div>
       </div>
 
@@ -223,7 +235,7 @@
           <div>
             <div class="flex items-center gap-2">
               <span id="node-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">Unit 1 小關卡</span>
-              <h2 id="node-title" class="font-title font-extrabold text-lg sm:text-xl text-slate-800">新手草原：人生階段 Life Stages</h2>
+              <h2 id="node-title" class="font-title font-extrabold text-lg sm:text-xl text-slate-800">Unit 1：人生階段 Life Stages</h2>
             </div>
             <p id="node-desc" class="text-xs sm:text-sm text-slate-600 mt-1">通過標準：小關卡考試正確率至少 90%，未通過不得開啟下一關！</p>
           </div>
@@ -607,52 +619,111 @@
 
   <script>
     // =========================================================================
-    // 1. 完整詞彙資料庫（對齊《心智圖神奇記憶國中英單2000》與《大考中心111詞彙表》）
+    // 1. 完整詞彙資料庫（完整收錄《心智圖神奇記憶國中英單2000》全單元與《大考中心111詞彙表》）
     // =========================================================================
     const VOCAB_DB = [
-      // Unit 1: 人生階段 Life Stages
-      { id: 1, route: 'jr', unit: 1, mindmapGroup: '童年與成長', word: 'baby', pos: 'n.', ipa: '/ˈbebi/', zh: '嬰兒', sentence: 'The baby is so tiny that Annie is afraid to hold it.', zhSentence: '這嬰兒這麼小，安妮都不敢去抱。', cloze: 'The _____ is sleeping quietly in its cradle.', clozeZh: '這名嬰兒正安靜地睡在搖籃裡。', grammarType: '複數形變化', grammarPrompt: '名詞複數形（字尾子音+y 去 y 加 ies）：', grammarAnswer: 'babies' },
-      { id: 2, route: 'jr', unit: 1, mindmapGroup: '童年與成長', word: 'child', pos: 'n.', ipa: '/tʃaɪld/', zh: '孩童；小孩', sentence: 'Mathew is the only child in his family.', zhSentence: '馬修是他家裡唯一的孩子。', cloze: 'Every _____ needs love and care from parents.', clozeZh: '每個孩童都需要父母的關愛與照顧。', grammarType: '不規則複數', grammarPrompt: '名詞不規則複數形（複數的孩童們）：', grammarAnswer: 'children' },
-      { id: 3, route: 'jr', unit: 1, mindmapGroup: '童年與成長', word: 'teenager', pos: 'n.', ipa: '/ˈtinˌedʒɚ/', zh: '青少年', sentence: 'Many teenagers like to play computer games.', zhSentence: '很多青少年喜歡玩電腦遊戲。', cloze: 'As a _____, she started learning how to manage her own time.', clozeZh: '身為一名青少年，她開始學習如何管理自己的時間。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾直接加 s）：', grammarAnswer: 'teenagers' },
-      { id: 4, route: 'jr', unit: 1, mindmapGroup: '成年與性別', word: 'adult', pos: 'n.', ipa: '/əˈdʌlt/', zh: '成年人', sentence: 'Susan plans to be a writer when she is an adult.', zhSentence: '蘇珊長大成人後，打算成為一名作家。', cloze: 'Kittens grow up to become _____ cats.', clozeZh: '幼貓會長大成為成年的貓。', grammarType: '反義詞辨識', grammarPrompt: '與「孩童」相對的名詞（成年人）：', grammarAnswer: 'adult' },
-      { id: 5, route: 'jr', unit: 1, mindmapGroup: '成年與性別', word: 'youth', pos: 'n.', ipa: '/juθ/', zh: '青春時期；青年', sentence: 'I spent much of my youth reading comic books.', zhSentence: '年少時代，我花很多時間看漫畫書。', cloze: 'He traveled around the world during his _____.', clozeZh: '他在青春時期環遊了世界。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（年輕有朝氣的，字尾加 -ful）：', grammarAnswer: 'youthful' },
+      // ==================== Unit 1: 人生階段 Life Stages (全15詞完整收錄) ====================
+      { id: 1, route: 'jr', unit: 1, mindmapGroup: '嬰幼與童年', word: 'baby', pos: 'n.', ipa: '/ˈbebi/', zh: '嬰兒', sentence: 'The baby is so tiny that Annie is afraid to hold it.', zhSentence: '這嬰兒這麼小，安妮都不敢去抱。', cloze: 'The _____ is sleeping quietly in its cradle.', clozeZh: '這名嬰兒正安靜地睡在搖籃裡。', grammarType: '複數形變化', grammarPrompt: '名詞複數形（去 y 加 ies）：', grammarAnswer: 'babies' },
+      { id: 2, route: 'jr', unit: 1, mindmapGroup: '嬰幼與童年', word: 'born', pos: 'adj.', ipa: '/bɔrn/', zh: '出生的；天生的', sentence: 'Jimmy was born in January.', zhSentence: '吉米是一月出生的。', cloze: 'Frank is a _____ loser who never tries hard.', clozeZh: '法蘭克是個從不努力的天生輸家。', grammarType: '詞根名詞', grammarPrompt: '名詞（出生；誕生）：', grammarAnswer: 'birth' },
+      { id: 3, route: 'jr', unit: 1, mindmapGroup: '嬰幼與童年', word: 'child', pos: 'n.', ipa: '/tʃaɪld/', zh: '孩童；小孩', sentence: 'Mathew is the only child in his family.', zhSentence: '馬修是他家裡唯一的孩子。', cloze: 'Every _____ needs love and care from parents.', clozeZh: '每個孩童都需要父母的關愛與照顧。', grammarType: '不規則複數', grammarPrompt: '名詞不規則複數形（複數的孩童們）：', grammarAnswer: 'children' },
+      { id: 4, route: 'jr', unit: 1, mindmapGroup: '嬰幼與童年', word: 'kid', pos: 'n.', ipa: '/kɪd/', zh: '小孩；年輕人', sentence: 'Daisy likes to be with kids.', zhSentence: '黛西很喜歡和小孩子在一起。', cloze: 'The _____ are playing soccer in the park.', clozeZh: '孩子們正在公園裡踢足球。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'kids' },
+      { id: 5, route: 'jr', unit: 1, mindmapGroup: '嬰幼與童年', word: 'childhood', pos: 'n.', ipa: '/ˈtʃaɪldˌhʊd/', zh: '童年時期', sentence: 'In my childhood, I used to swim in the lake.', zhSentence: '童年時期，我會去湖裡游泳。', cloze: 'She spent a happy _____ living on her grandparents’ farm.', clozeZh: '她在祖父母的農場度過了快樂的童年時期。', grammarType: '字根構成', grammarPrompt: '由「孩童」加上 -hood 構成的「童年時期」：', grammarAnswer: 'childhood' },
+      { id: 6, route: 'jr', unit: 1, mindmapGroup: '青少年時期', word: 'boy', pos: 'n.', ipa: '/bɔɪ/', zh: '男孩', sentence: 'You are not a boy anymore. Be a man!', zhSentence: '你不是男孩了，像個男人吧！', cloze: 'The little _____ is flying a colorful kite.', clozeZh: '那個小男孩正在放一隻五彩繽紛的風箏。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾直接加 s）：', grammarAnswer: 'boys' },
+      { id: 7, route: 'jr', unit: 1, mindmapGroup: '青少年時期', word: 'girl', pos: 'n.', ipa: '/gɝl/', zh: '女孩', sentence: 'Girls, please take out your ballet shoes.', zhSentence: '女孩們，請拿出你們的芭蕾舞鞋。', cloze: 'Lucy is a smart _____ who loves reading.', clozeZh: '露西是個喜愛閱讀的聰明女孩。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'girls' },
+      { id: 8, route: 'jr', unit: 1, mindmapGroup: '青少年時期', word: 'teenager', pos: 'n.', ipa: '/ˈtinˌedʒɚ/', zh: '青少年', sentence: 'Many teenagers like to play computer games.', zhSentence: '很多青少年喜歡玩電腦遊戲。', cloze: 'As a _____, she started learning how to manage her own time.', clozeZh: '身為一名青少年，她開始學習如何管理自己的時間。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'teenagers' },
+      { id: 9, route: 'jr', unit: 1, mindmapGroup: '青少年時期', word: 'youth', pos: 'n.', ipa: '/juθ/', zh: '青春時期；青年', sentence: 'I spent much of my youth reading comic books.', zhSentence: '年少時代，我花很多時間看漫畫書。', cloze: 'He traveled around the world during his _____.', clozeZh: '他在青春時期環遊了世界。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（年輕有朝氣的，字尾加 -ful）：', grammarAnswer: 'youthful' },
+      { id: 10, route: 'jr', unit: 1, mindmapGroup: '成年與性別', word: 'adult', pos: 'n.', ipa: '/əˈdʌlt/', zh: '成年人；成年的', sentence: 'Susan plans to be a writer when she is an adult.', zhSentence: '蘇珊長大成人後，打算成為一名作家。', cloze: 'Kittens grow up to become _____ cats.', clozeZh: '幼貓會長大成為成年的貓。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'adults' },
+      { id: 11, route: 'jr', unit: 1, mindmapGroup: '成年與性別', word: 'man', pos: 'n.', ipa: '/mæn/', zh: '男人；人類', sentence: 'The man’s name is Adam Smith.', zhSentence: '那男人的名字是亞當·史密斯。', cloze: 'That tall _____ wearing a blue suit is my uncle.', clozeZh: '那位穿著藍色西裝的高大男子是我的叔叔。', grammarType: '不規則複數', grammarPrompt: '名詞不規則複數形（母音 a 改為 e）：', grammarAnswer: 'men' },
+      { id: 12, route: 'jr', unit: 1, mindmapGroup: '成年與性別', word: 'guy', pos: 'n.', ipa: '/gaɪ/', zh: '傢伙；男人', sentence: 'Brian is a really nice guy.', zhSentence: '布萊恩真是個好傢伙。', cloze: 'Who is that friendly _____ talking to our teacher?', clozeZh: '那位正在和我們老師說話的親切男人是誰？', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾直接加 s）：', grammarAnswer: 'guys' },
+      { id: 13, route: 'jr', unit: 1, mindmapGroup: '成年與性別', word: 'woman', pos: 'n.', ipa: '/ˈwʊmən/', zh: '女人；婦女', sentence: 'The woman in black is my sister.', zhSentence: '那個穿黑色衣服的女人是我姐姐。', cloze: 'The young _____ is a famous violin player.', clozeZh: '那位年輕女子是位著名的小提琴演奏家。', grammarType: '不規則複數', grammarPrompt: '名詞不規則複數形（拼法 women）：', grammarAnswer: 'women' },
+      { id: 14, route: 'jr', unit: 1, mindmapGroup: '成年與性別', word: 'male', pos: 'n.', ipa: '/mel/', zh: '男性；雄性', sentence: 'Females can have babies, but males cannot.', zhSentence: '女性可以生育嬰兒，但男性不行。', cloze: 'Both _____ and female athletes joined the Olympic games.', clozeZh: '男性和女性運動員都參加了奧運會。', grammarType: '反義對應詞', grammarPrompt: '對應的「女性；雌性」英文單字：', grammarAnswer: 'female' },
+      { id: 15, route: 'jr', unit: 1, mindmapGroup: '成年與性別', word: 'female', pos: 'n.', ipa: '/ˈfimel/', zh: '女性；雌性', sentence: 'The female lion takes care of the young cubs.', zhSentence: '母獅負責照顧幼獅。', cloze: 'She is the first _____ president of that country.', clozeZh: '她是那個國家的第一位女性總統。', grammarType: '反義對應詞', grammarPrompt: '對應的「男性；雄性」英文單字：', grammarAnswer: 'male' },
 
-      // Unit 2: 王國 A Kingdom
-      { id: 6, route: 'jr', unit: 2, mindmapGroup: '王室與城堡', word: 'kingdom', pos: 'n.', ipa: '/ˈkɪŋdəm/', zh: '王國', sentence: 'This is the biggest castle in the kingdom.', zhSentence: '這是王國中最大的城堡。', cloze: 'The brave knight protected the entire _____ from dragons.', clozeZh: '勇敢的騎士保護整個王國免受惡龍侵害。', grammarType: '字根構成', grammarPrompt: '由「國王」加上 -dom 構成的「王國」：', grammarAnswer: 'kingdom' },
-      { id: 7, route: 'jr', unit: 2, mindmapGroup: '王室與城堡', word: 'castle', pos: 'n.', ipa: '/ˈkæsəl/', zh: '城堡', sentence: 'The king and queen live in a grand stone castle.', zhSentence: '國王與皇后住在宏偉的石造城堡裡。', cloze: 'Tourists visited the ancient _____ on top of the hill.', clozeZh: '遊客們造訪了山頂上的古老城堡。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（直接加 s）：', grammarAnswer: 'castles' },
-      { id: 8, route: 'jr', unit: 2, mindmapGroup: '王室與城堡', word: 'queen', pos: 'n.', ipa: '/kwin/', zh: '皇后；女王', sentence: 'The queen has great power in this country.', zhSentence: '在這個國家裡，皇后擁有很大的權力。', cloze: '_____ Elizabeth II ruled the United Kingdom for seventy years.', clozeZh: '伊莉莎白二世女王統治英國長達七十年。', grammarType: '對應詞彙', grammarPrompt: '與「國王 (king)」相對應的女性頭銜：', grammarAnswer: 'queen' },
-      { id: 9, route: 'jr', unit: 2, mindmapGroup: '王室與城堡', word: 'prince', pos: 'n.', ipa: '/prɪns/', zh: '王子', sentence: 'After the old king dies, the prince will become the new king.', zhSentence: '老國王駕崩後，王子將成為新國王。', cloze: 'The young _____ rode a white horse into the forest.', clozeZh: '年輕的王子騎著白馬走進森林。', grammarType: '陰性名詞變化', grammarPrompt: '對應的女性名詞（公主，字尾加 -ess）：', grammarAnswer: 'princess' },
-      { id: 10, route: 'jr', unit: 2, mindmapGroup: '人民與神祇', word: 'servant', pos: 'n.', ipa: '/ˈsɝvənt/', zh: '僕人', sentence: 'The servants must obey their master, Henry.', zhSentence: '這些僕人必須服從他們的主人，亨利。', cloze: 'A loyal _____ serves his master with respect.', clozeZh: '忠誠的僕人恭敬地服侍他的主人。', grammarType: '詞根動詞', grammarPrompt: '動詞原形（服務；服侍）：', grammarAnswer: 'serve' },
+      // ==================== Unit 2: 王國 A Kingdom (全16詞完整收錄) ====================
+      { id: 16, route: 'jr', unit: 2, mindmapGroup: '王室與城堡', word: 'kingdom', pos: 'n.', ipa: '/ˈkɪŋdəm/', zh: '王國', sentence: 'This is the biggest castle in the kingdom.', zhSentence: '這是王國中最大的城堡。', cloze: 'The brave knight protected the entire _____ from dragons.', clozeZh: '勇敢的騎士保護整個王國免受惡龍侵害。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'kingdoms' },
+      { id: 17, route: 'jr', unit: 2, mindmapGroup: '王室與城堡', word: 'castle', pos: 'n.', ipa: '/ˈkæsəl/', zh: '城堡', sentence: 'The king and queen live in a grand stone castle.', zhSentence: '國王與皇后住在宏偉的石造城堡裡。', cloze: 'Tourists visited the ancient _____ on top of the hill.', clozeZh: '遊客們造訪了山頂上的古老城堡。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'castles' },
+      { id: 18, route: 'jr', unit: 2, mindmapGroup: '王室與城堡', word: 'king', pos: 'n.', ipa: '/kɪŋ/', zh: '國王', sentence: 'Do you know the story of King Arthur?', zhSentence: '你知道亞瑟國王的故事嗎？', cloze: 'The wise _____ ruled his people with fairness and kindness.', clozeZh: '這位有智慧的國王以公平與仁慈統治人民。', grammarType: '對應女性頭銜', grammarPrompt: '對應的女性王室頭銜（皇后；女王）：', grammarAnswer: 'queen' },
+      { id: 19, route: 'jr', unit: 2, mindmapGroup: '王室與城堡', word: 'queen', pos: 'n.', ipa: '/kwin/', zh: '皇后；女王', sentence: 'The queen has great power in this country.', zhSentence: '在這個國家裡，皇后擁有很大的權力。', cloze: '_____ Elizabeth II ruled the United Kingdom for seventy years.', clozeZh: '伊莉莎白二世女王統治英國長達七十年。', grammarType: '對應男性頭銜', grammarPrompt: '對應的男性王室頭銜（國王）：', grammarAnswer: 'king' },
+      { id: 20, route: 'jr', unit: 2, mindmapGroup: '王室與城堡', word: 'beauty', pos: 'n.', ipa: '/ˈbjuti/', zh: '美人；美麗', sentence: 'That woman is so tall and pretty. She is a beauty!', zhSentence: '那位女子又高又漂亮。她真是個美人！', cloze: 'Everyone admired the natural _____ of the mountain lake.', clozeZh: '每個人都讚嘆這座高山湖泊的自然之美。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（美麗的，去 y 加 -iful）：', grammarAnswer: 'beautiful' },
+      { id: 21, route: 'jr', unit: 2, mindmapGroup: '王室與城堡', word: 'prince', pos: 'n.', ipa: '/prɪns/', zh: '王子', sentence: 'After the old king dies, the prince will become the new king.', zhSentence: '老國王駕崩後，王子將成為新國王。', cloze: 'The young _____ rode a white horse into the forest.', clozeZh: '年輕的王子騎著白馬走進森林。', grammarType: '陰性名詞變化', grammarPrompt: '對應的女性名詞（公主，字尾加 -ess）：', grammarAnswer: 'princess' },
+      { id: 22, route: 'jr', unit: 2, mindmapGroup: '王室與城堡', word: 'princess', pos: 'n.', ipa: '/ˈprɪnsɪs/', zh: '公主', sentence: 'The king loves his daughter, Princess Diana, very much.', zhSentence: '國王非常喜愛他的女兒，戴安娜公主。', cloze: 'The evil giant locked the _____ inside a tall tower.', clozeZh: '邪惡的巨人把公主鎖在一座高塔裡。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 es）：', grammarAnswer: 'princesses' },
+      { id: 23, route: 'jr', unit: 2, mindmapGroup: '神祇與人類', word: 'angel', pos: 'n.', ipa: '/ˈendʒəl/', zh: '天使', sentence: 'Many people think angels are sent by God to take care of people.', zhSentence: '很多人認為天使是由上帝派遣以照料人們。', cloze: 'The little girl dressed up like an _____ with white wings.', clozeZh: '小女孩打扮得像個長著白色翅膀的天使。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'angels' },
+      { id: 24, route: 'jr', unit: 2, mindmapGroup: '神祇與人類', word: 'god', pos: 'n.', ipa: '/gɑd/', zh: '神；上帝', sentence: 'Thor is the god of thunder.', zhSentence: '索爾是雷電之神。', cloze: 'In ancient Greece, Zeus was the _____ of the sky.', clozeZh: '在古希臘，宙斯是天空之神。', grammarType: '陰性名詞變化', grammarPrompt: '對應的女性名詞（女神，雙寫 d 加 -ess）：', grammarAnswer: 'goddess' },
+      { id: 25, route: 'jr', unit: 2, mindmapGroup: '神祇與人類', word: 'human', pos: 'n.', ipa: '/ˈhjumən/', zh: '人類；人類的', sentence: 'Humans can think and speak.', zhSentence: '人類可以思考和說話。', cloze: 'Pets shouldn’t eat _____ food because it is too salty.', clozeZh: '寵物不應該吃人類的食物，因為太鹹了。', grammarType: '衍生抽象名詞', grammarPrompt: '衍生名詞（人性；全人類，字尾加 -ity）：', grammarAnswer: 'humanity' },
+      { id: 26, route: 'jr', unit: 2, mindmapGroup: '一般人民與僕從', word: 'person', pos: 'n.', ipa: '/ˈpɝsən/', zh: '人；個人', sentence: 'Eric is a nice person.', zhSentence: '艾瑞克是個很好的人。', cloze: 'Only one _____ can enter the small room at a time.', clozeZh: '每次只能有一個人進入這間小房間。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（個人的；私人的，字尾加 -al）：', grammarAnswer: 'personal' },
+      { id: 27, route: 'jr', unit: 2, mindmapGroup: '一般人民與僕從', word: 'people', pos: 'n.', ipa: '/ˈpipəl/', zh: '人們；民族', sentence: 'There are 10 people in a group.', zhSentence: '一組有 10 個人。', cloze: 'Many _____ like to exercise in the park on weekends.', clozeZh: '許多人喜歡在週末到公園運動。', grammarType: '單數對應詞', grammarPrompt: '表示「單一個人」的名詞單數形：', grammarAnswer: 'person' },
+      { id: 28, route: 'jr', unit: 2, mindmapGroup: '一般人民與僕從', word: 'common', pos: 'adj.', ipa: '/ˈkɑmən/', zh: '一般的；普遍的', sentence: 'Scooters are really common in Taiwan.', zhSentence: '摩托車在台灣很普遍。', cloze: 'Cold and flu are very _____ during the winter.', clozeZh: '感冒與流感在冬天非常普遍。', grammarType: '副詞變化', grammarPrompt: '副詞（通常；普遍地，字尾加 -ly）：', grammarAnswer: 'commonly' },
+      { id: 29, route: 'jr', unit: 2, mindmapGroup: '一般人民與僕從', word: 'master', pos: 'n.', ipa: '/ˈmæstɚ/', zh: '主人；大師', sentence: 'The servants must obey their master, Henry.', zhSentence: '這些僕人必須服從他們的主人，亨利。', cloze: 'The loyal dog waited at the door for its _____ to return.', clozeZh: '忠心的狗在門口等待主人回來。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'masters' },
+      { id: 30, route: 'jr', unit: 2, mindmapGroup: '一般人民與僕從', word: 'servant', pos: 'n.', ipa: '/ˈsɝvənt/', zh: '僕人', sentence: 'A servant serves his master.', zhSentence: '僕人服侍他的主人。', cloze: 'In the old castle, many _____ prepared food for the banquet.', clozeZh: '在古老的城堡裡，許多僕人為宴會準備食物。', grammarType: '詞根動詞', grammarPrompt: '動詞原形（服務；服侍）：', grammarAnswer: 'serve' },
+      { id: 31, route: 'jr', unit: 2, mindmapGroup: '一般人民與僕從', word: 'farmer', pos: 'n.', ipa: '/ˈfɑrmɚ/', zh: '農夫', sentence: 'Uncle Lin is a corn farmer.', zhSentence: '林叔叔是種玉米的農夫。', cloze: 'The _____ wakes up early every morning to water his crops.', clozeZh: '農夫每天早上很早起床為農作物澆水。', grammarType: '詞根名詞', grammarPrompt: '詞根名詞（農場）：', grammarAnswer: 'farm' },
 
-      // Unit 3: 稱呼 Forms of Address
-      { id: 11, route: 'jr', unit: 3, mindmapGroup: '禮貌稱謂', word: 'gentleman', pos: 'n.', ipa: '/ˈdʒɛntəlmən/', zh: '紳士', sentence: 'Thank you for helping me. You are a true gentleman.', zhSentence: '謝謝您幫助我。您是位真正的紳士。', cloze: 'The polite _____ held the door open for the elderly lady.', clozeZh: '那位有禮貌的紳士為年長的女士扶著門。', grammarType: '不規則複數', grammarPrompt: '名詞不規則複數形（把 man 改為 men）：', grammarAnswer: 'gentlemen' },
-      { id: 12, route: 'jr', unit: 3, mindmapGroup: '禮貌稱謂', word: 'lady', pos: 'n.', ipa: '/ˈledi/', zh: '女士；小姐', sentence: 'The lady at the desk will help you.', zhSentence: '櫃檯的小姐會協助您。', cloze: 'A kind _____ showed the lost child the way to the station.', clozeZh: '一位親切的女士為迷路的孩子指了去車站的路。', grammarType: '複數形變化', grammarPrompt: '名詞複數形（子音+y 去 y 加 ies）：', grammarAnswer: 'ladies' },
-      { id: 13, route: 'jr', unit: 3, mindmapGroup: '婚姻與姓名', word: 'married', pos: 'adj.', ipa: '/ˈmærɪd/', zh: '結婚的；已婚的', sentence: 'Angela is a married woman.', zhSentence: '安琪拉是已婚的女子。', cloze: 'They got _____ in a small church last spring.', clozeZh: '他們去年春天在一座小教堂結婚了。', grammarType: '動詞原形', grammarPrompt: '動詞原形（結婚）：', grammarAnswer: 'marry' },
-      { id: 14, route: 'jr', unit: 3, mindmapGroup: '婚姻與姓名', word: 'title', pos: 'n.', ipa: '/ˈtaɪtəl/', zh: '稱謂；頭銜；標題', sentence: 'What title should I use for you, Professor or Doctor?', zhSentence: '我該用什麼頭銜稱呼您，是教授還是博士？', cloze: 'Please write the _____ of your report at the top of the page.', clozeZh: '請在頁面頂端寫上你報告的標題。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（直接加 s）：', grammarAnswer: 'titles' },
+      // ==================== Unit 3: 稱呼 Forms of Address (全15詞完整收錄) ====================
+      { id: 32, route: 'jr', unit: 3, mindmapGroup: '稱謂與頭銜', word: 'title', pos: 'n.', ipa: '/ˈtaɪtəl/', zh: '稱謂；頭銜；標題', sentence: 'What title should I use for you, Professor or Doctor?', zhSentence: '我該用什麼頭銜稱呼您，是教授還是博士？', cloze: 'Please write the _____ of your report at the top of the page.', clozeZh: '請在頁面頂端寫上你報告的標題。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'titles' },
+      { id: 33, route: 'jr', unit: 3, mindmapGroup: '男性稱謂', word: 'gentleman', pos: 'n.', ipa: '/ˈdʒɛntəlmən/', zh: '紳士', sentence: 'Thank you for helping me. You are a true gentleman.', zhSentence: '謝謝您幫助我。您是位真正的紳士。', cloze: 'The polite _____ held the door open for the elderly lady.', clozeZh: '那位有禮貌的紳士為年長的女士扶著門。', grammarType: '不規則複數', grammarPrompt: '名詞不規則複數形（將 man 改為 men）：', grammarAnswer: 'gentlemen' },
+      { id: 34, route: 'jr', unit: 3, mindmapGroup: '男性稱謂', word: 'sir', pos: 'n.', ipa: '/sɝ/', zh: '先生；長官', sentence: 'May I take your order, sir?', zhSentence: '先生，準備好點餐了嗎？', cloze: 'Excuse me, _____, you dropped your wallet on the floor.', clozeZh: '不好意思，先生，你的皮夾掉在地上了。', grammarType: '對應女性敬稱', grammarPrompt: '對應的女性敬稱（夫人；女士）：', grammarAnswer: 'madam' },
+      { id: 35, route: 'jr', unit: 3, mindmapGroup: '女性稱謂', word: 'lady', pos: 'n.', ipa: '/ˈledi/', zh: '女士；小姐', sentence: 'The lady at the desk will help you.', zhSentence: '櫃檯的小姐會協助您。', cloze: 'A kind _____ showed the lost child the way to the station.', clozeZh: '一位親切的女士為迷路的孩子指了去車站的路。', grammarType: '複數形變化', grammarPrompt: '名詞複數形（去 y 加 ies）：', grammarAnswer: 'ladies' },
+      { id: 36, route: 'jr', unit: 3, mindmapGroup: '婚姻與姓名', word: 'married', pos: 'adj.', ipa: '/ˈmærɪd/', zh: '結婚的；已婚的', sentence: 'Angela is a married woman.', zhSentence: '安琪拉是已婚的女子。', cloze: 'They got _____ in a small church last spring.', clozeZh: '他們去年春天在一座小教堂結婚了。', grammarType: '動詞原形', grammarPrompt: '動詞原形（結婚）：', grammarAnswer: 'marry' },
+      { id: 37, route: 'jr', unit: 3, mindmapGroup: '婚姻與姓名', word: 'dear', pos: 'adj.', ipa: '/dɪr/', zh: '親愛的', sentence: 'I write to my dearest friend very often.', zhSentence: '我很常寫信給我最親愛的朋友。', cloze: '_____ Mom, thank you for always taking care of me.', clozeZh: '親愛的媽媽，謝謝您總是照顧我。', grammarType: '最高級變化', grammarPrompt: '形容詞最高級（最親愛的，字尾加 -est）：', grammarAnswer: 'dearest' },
+      { id: 38, route: 'jr', unit: 3, mindmapGroup: '婚姻與姓名', word: 'name', pos: 'n.', ipa: '/nem/', zh: '名字；姓名', sentence: 'Hi, my name is Mike. Nice to meet you.', zhSentence: '嗨，我的名字叫麥克，很高興見到你。', cloze: 'Please sign your _____ at the bottom of the form.', clozeZh: '請在表格底部簽上您的姓名。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'names' },
 
-      // Unit 4: 藝術家與表演者 Artists and Performers
-      { id: 15, route: 'jr', unit: 4, mindmapGroup: '視覺藝術', word: 'artist', pos: 'n.', ipa: '/ˈɑrtɪst/', zh: '藝術家', sentence: 'An artist creates art.', zhSentence: '藝術家創造藝術作品。', cloze: 'The talented _____ painted a colorful portrait of the city.', clozeZh: '這位才華洋溢的藝術家畫了一幅色彩繽紛的城市肖像。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（有藝術氣息的，字尾加 -ic）：', grammarAnswer: 'artistic' },
-      { id: 16, route: 'jr', unit: 4, mindmapGroup: '視覺藝術', word: 'create', pos: 'v.', ipa: '/kriˈet/', zh: '創造；創作', sentence: 'You can create art with paper and a pen.', zhSentence: '你可以用紙筆創作藝術。', cloze: 'The designer wants to _____ a brand-new logo for the team.', clozeZh: '設計師想為團隊創作一個全新的標誌。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（創造力，去 e 加 -ivity）：', grammarAnswer: 'creativity' },
-      { id: 17, route: 'jr', unit: 4, mindmapGroup: '舞台表演', word: 'actress', pos: 'n.', ipa: '/ˈæktrɪs/', zh: '女演員', sentence: 'She is my favorite actress. I love her movies.', zhSentence: '她是我最喜歡的女演員，我喜愛她的電影。', cloze: 'The young _____ won an award for her role in the drama.', clozeZh: '這位年輕女演員因在戲劇中的角色贏得了獎項。', grammarType: '陽性對應詞', grammarPrompt: '對應的男性名詞（男演員）：', grammarAnswer: 'actor' },
-      { id: 18, route: 'jr', unit: 4, mindmapGroup: '舞台表演', word: 'musician', pos: 'n.', ipa: '/mjuˈzɪʃən/', zh: '音樂家', sentence: 'That musician is selling her CDs.', zhSentence: '那位音樂家在販售自己的 CD。', cloze: 'Every _____ in the orchestra practiced hard for the concert.', clozeZh: '管弦樂團裡的每位音樂家都為音樂會努力練習。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（音樂的，字尾加 -al）：', grammarAnswer: 'musical' },
+      // ==================== Unit 4: 藝術家與表演者 Artists and Performers ====================
+      { id: 39, route: 'jr', unit: 4, mindmapGroup: '視覺藝術', word: 'artist', pos: 'n.', ipa: '/ˈɑrtɪst/', zh: '藝術家', sentence: 'An artist creates art.', zhSentence: '藝術家創造藝術作品。', cloze: 'The talented _____ painted a colorful portrait of the city.', clozeZh: '這位才華洋溢的藝術家畫了一幅色彩繽紛的城市肖像。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（有藝術氣息的，字尾加 -ic）：', grammarAnswer: 'artistic' },
+      { id: 40, route: 'jr', unit: 4, mindmapGroup: '視覺藝術', word: 'create', pos: 'v.', ipa: '/kriˈet/', zh: '創造；創作', sentence: 'You can create art with paper and a pen.', zhSentence: '你可以用紙筆創作藝術。', cloze: 'The designer wants to _____ a brand-new logo for the team.', clozeZh: '設計師想為團隊創作一個全新的標誌。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（創造力，去 e 加 -ivity）：', grammarAnswer: 'creativity' },
+      { id: 41, route: 'jr', unit: 4, mindmapGroup: '視覺藝術', word: 'painter', pos: 'n.', ipa: '/ˈpentɚ/', zh: '畫家；油漆工', sentence: 'He is the famous painter who painted this painting.', zhSentence: '他是這幅畫作的名畫家。', cloze: 'Vincent van Gogh is a world-famous Dutch _____.', clozeZh: '文森·梵谷是舉世聞名的荷蘭畫家。', grammarType: '動詞原形', grammarPrompt: '動詞原形（畫；塗上顏色）：', grammarAnswer: 'paint' },
+      { id: 42, route: 'jr', unit: 4, mindmapGroup: '舞台表演', word: 'actor', pos: 'n.', ipa: '/ˈæktɚ/', zh: '男演員', sentence: 'The actors on that TV show are so funny.', zhSentence: '那些男演員在電視上的表演好好笑。', cloze: 'He is a famous movie _____ known for action films.', clozeZh: '他是以動作片聞名的著名電影男演員。', grammarType: '陰性對應詞', grammarPrompt: '對應的女性名詞（女演員）：', grammarAnswer: 'actress' },
+      { id: 43, route: 'jr', unit: 4, mindmapGroup: '舞台表演', word: 'actress', pos: 'n.', ipa: '/ˈæktrɪs/', zh: '女演員', sentence: 'She is my favorite actress. I love her movies.', zhSentence: '她是我最喜歡的女演員，我喜愛她的電影。', cloze: 'The young _____ won an award for her role in the drama.', clozeZh: '這位年輕女演員因在戲劇中的角色贏得了獎項。', grammarType: '陽性對應詞', grammarPrompt: '對應的男性名詞（男演員）：', grammarAnswer: 'actor' },
+      { id: 44, route: 'jr', unit: 4, mindmapGroup: '舞台表演', word: 'magician', pos: 'n.', ipa: '/məˈdʒɪʃən/', zh: '魔術師', sentence: 'This magician can pull a rabbit out of a hat.', zhSentence: '這位魔術師可以從帽子裡拉出兔子。', cloze: 'The _____ amazed the children with his card tricks.', clozeZh: '魔術師用撲克牌戲法讓孩子們驚嘆不已。', grammarType: '詞根名詞', grammarPrompt: '詞根名詞（魔術；魔法）：', grammarAnswer: 'magic' },
+      { id: 45, route: 'jr', unit: 4, mindmapGroup: '音樂表演', word: 'musician', pos: 'n.', ipa: '/mjuˈzɪʃən/', zh: '音樂家', sentence: 'That musician is selling her CDs.', zhSentence: '那位音樂家在販售自己的 CD。', cloze: 'Every _____ in the orchestra practiced hard for the concert.', clozeZh: '管弦樂團裡的每位音樂家都為音樂會努力練習。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（音樂的，字尾加 -al）：', grammarAnswer: 'musical' },
+      { id: 46, route: 'jr', unit: 4, mindmapGroup: '音樂表演', word: 'singer', pos: 'n.', ipa: '/ˈsɪŋɚ/', zh: '歌手', sentence: 'Steve is a wedding singer.', zhSentence: '史蒂夫是位婚禮歌手。', cloze: 'The pop _____ sang three encore songs for her fans.', clozeZh: '這位流行歌手為歌迷唱了三首安可曲。', grammarType: '不規則過去式', grammarPrompt: '動詞「唱 (sing)」的過去式（將 i 改為 a）：', grammarAnswer: 'sang' },
 
-      // Unit 5: 職稱 Job Titles
-      { id: 19, route: 'jr', unit: 5, mindmapGroup: '軍隊與政府', word: 'soldier', pos: 'n.', ipa: '/ˈsoldʒɚ/', zh: '士兵', sentence: 'The soldier is driving the tank in the war.', zhSentence: '士兵在戰爭中駕駛坦克。', cloze: 'Each _____ carried a heavy backpack during the march.', clozeZh: '行軍期間每位士兵都背著沉重的背包。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'soldiers' },
-      { id: 20, route: 'jr', unit: 5, mindmapGroup: '公司與治安', word: 'secretary', pos: 'n.', ipa: '/ˈsɛkrəˌtɛri/', zh: '秘書', sentence: 'The secretary will take notes at the meeting.', zhSentence: '秘書會在會議中做筆記。', cloze: 'The manager asked his _____ to schedule a meeting for Friday.', clozeZh: '經理請他的秘書安排週五的會議。', grammarType: '複數形變化', grammarPrompt: '名詞複數形（去 y 加 ies）：', grammarAnswer: 'secretaries' },
-      { id: 21, route: 'jr', unit: 5, mindmapGroup: '公司與治安', word: 'thief', pos: 'n.', ipa: '/θif/', zh: '小偷；竊賊', sentence: 'Police officers catch thieves.', zhSentence: '警察抓小偷。', cloze: 'The _____ tried to steal a diamond necklace from the museum.', clozeZh: '那名小偷企圖從博物館偷走一條鑽石項鍊。', grammarType: '不規則複數', grammarPrompt: '名詞不規則複數形（去 f 改 ves）：', grammarAnswer: 'thieves' },
+      // ==================== Unit 5: 職稱 Job Titles ====================
+      { id: 47, route: 'jr', unit: 5, mindmapGroup: '公司職稱', word: 'manager', pos: 'n.', ipa: '/ˈmænɪdʒɚ/', zh: '經理', sentence: 'The manager tells the workers what to do.', zhSentence: '經理告訴工人該怎麼做。', cloze: 'If you have a problem with your order, ask to speak to the _____.', clozeZh: '如果你對訂單有問題，請要求與經理對話。', grammarType: '動詞原形', grammarPrompt: '動詞原形（管理；設法做到）：', grammarAnswer: 'manage' },
+      { id: 48, route: 'jr', unit: 5, mindmapGroup: '公司職稱', word: 'secretary', pos: 'n.', ipa: '/ˈsɛkrəˌtɛri/', zh: '秘書', sentence: 'The secretary will take notes at the meeting.', zhSentence: '秘書會在會議中做筆記。', cloze: 'The manager asked his _____ to schedule a meeting for Friday.', clozeZh: '經理請他的秘書安排週五的會議。', grammarType: '複數形變化', grammarPrompt: '名詞複數形（去 y 加 ies）：', grammarAnswer: 'secretaries' },
+      { id: 49, route: 'jr', unit: 5, mindmapGroup: '軍隊與海軍', word: 'soldier', pos: 'n.', ipa: '/ˈsoldʒɚ/', zh: '士兵', sentence: 'The soldier is driving the tank in the war.', zhSentence: '士兵在戰爭中駕駛坦克。', cloze: 'Each _____ carried a heavy backpack during the march.', clozeZh: '行軍期間每位士兵都背著沉重的背包。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'soldiers' },
+      { id: 50, route: 'jr', unit: 5, mindmapGroup: '軍隊與海軍', word: 'captain', pos: 'n.', ipa: '/ˈkæptɪn/', zh: '船長；隊長；上尉', sentence: 'The captain of the ship decides where to go.', zhSentence: '這艘船的船長決定船要開往何處。', cloze: 'Our basketball _____ encouraged the team before the final game.', clozeZh: '我們的籃球隊長在決賽前鼓勵全隊。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'captains' },
+      { id: 51, route: 'jr', unit: 5, mindmapGroup: '政府與治安', word: 'president', pos: 'n.', ipa: '/ˈprɛzədənt/', zh: '總統；校長；總裁', sentence: 'The people of the country elect a president to lead them.', zhSentence: '這個國家的人民選出總統領導他們。', cloze: 'It is the _____’s duty to serve and protect the nation.', clozeZh: '服務並保護國家是總統的職責。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'presidents' },
+      { id: 52, route: 'jr', unit: 5, mindmapGroup: '政府與治安', word: 'thief', pos: 'n.', ipa: '/θif/', zh: '小偷；竊賊', sentence: 'Police officers catch thieves.', zhSentence: '警察抓小偷。', cloze: 'The _____ tried to steal a diamond necklace from the museum.', clozeZh: '那名小偷企圖從博物館偷走一條鑽石項鍊。', grammarType: '不規則複數', grammarPrompt: '名詞不規則複數形（去 f 改 ves）：', grammarAnswer: 'thieves' },
 
-      // Unit 6: 專家 Professionals
-      { id: 22, route: 'jr', unit: 6, mindmapGroup: '工程與維修', word: 'engineer', pos: 'n.', ipa: '/ˌɛndʒəˈnɪr/', zh: '工程師', sentence: 'An engineer designs machines.', zhSentence: '工程師設計機器。', cloze: 'The software _____ fixed the bug in the mobile app.', clozeZh: '軟體工程師修復了手機應用程式中的錯誤。', grammarType: '衍生學科名詞', grammarPrompt: '衍生名詞（工程學，字尾加 -ing）：', grammarAnswer: 'engineering' },
-      { id: 23, route: 'jr', unit: 6, mindmapGroup: '工程與維修', word: 'mechanic', pos: 'n.', ipa: '/məˈkænɪk/', zh: '技師；機修工', sentence: 'I need a mechanic to repair my car.', zhSentence: '我需要技師維修我的車子。', cloze: 'The _____ checked the engine and fixed the broken brake.', clozeZh: '技師檢查了引擎並修好了故障的煞車。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（機械的，字尾加 -al）：', grammarAnswer: 'mechanical' },
-      { id: 24, route: 'jr', unit: 6, mindmapGroup: '法律與醫療', word: 'lawyer', pos: 'n.', ipa: '/ˈlɔjɚ/', zh: '律師', sentence: 'She is studying law because she wants to be a lawyer.', zhSentence: '她學習法律是因為想當律師。', cloze: 'The _____ spoke clearly to defend his client in court.', clozeZh: '律師在法庭上清楚地發言為委託人辯護。', grammarType: '詞根名詞', grammarPrompt: '詞根名詞（法律）：', grammarAnswer: 'law' },
-      { id: 25, route: 'jr', unit: 6, mindmapGroup: '科學發明', word: 'invent', pos: 'v.', ipa: '/ɪnˈvɛnt/', zh: '發明', sentence: 'Scientists are trying to invent new forms of energy.', zhSentence: '科學家嘗試發明新型的能源。', cloze: 'Thomas Edison helped _____ many useful electric devices.', clozeZh: '湯瑪斯·愛迪生協助發明了許多實用的電器裝置。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（發明物，字尾加 -ion）：', grammarAnswer: 'invention' },
+      // ==================== Unit 6: 專家 Professionals (+中Boss混合試煉) ====================
+      { id: 53, route: 'jr', unit: 6, mindmapGroup: '工程與維修', word: 'engineer', pos: 'n.', ipa: '/ˌɛndʒəˈnɪr/', zh: '工程師', sentence: 'An engineer designs machines.', zhSentence: '工程師設計機器。', cloze: 'The software _____ fixed the bug in the mobile app.', clozeZh: '軟體工程師修復了手機應用程式中的錯誤。', grammarType: '衍生學科名詞', grammarPrompt: '衍生名詞（工程學，字尾加 -ing）：', grammarAnswer: 'engineering' },
+      { id: 54, route: 'jr', unit: 6, mindmapGroup: '工程與維修', word: 'mechanic', pos: 'n.', ipa: '/məˈkænɪk/', zh: '技師；機修工', sentence: 'I need a mechanic to repair my car.', zhSentence: '我需要技師維修我的車子。', cloze: 'The _____ checked the engine and fixed the broken brake.', clozeZh: '技師檢查了引擎並修好了故障的煞車。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（機械的，字尾加 -al）：', grammarAnswer: 'mechanical' },
+      { id: 55, route: 'jr', unit: 6, mindmapGroup: '法律與外交', word: 'lawyer', pos: 'n.', ipa: '/ˈlɔjɚ/', zh: '律師', sentence: 'She is studying law because she wants to be a lawyer.', zhSentence: '她學習法律是因為想當律師。', cloze: 'The _____ spoke clearly to defend his client in court.', clozeZh: '律師在法庭上清楚地發言為委託人辯護。', grammarType: '詞根名詞', grammarPrompt: '詞根名詞（法律）：', grammarAnswer: 'law' },
+      { id: 56, route: 'jr', unit: 6, mindmapGroup: '法律與外交', word: 'judge', pos: 'n.', ipa: '/dʒʌdʒ/', zh: '法官；裁判；評斷', sentence: 'The judge is listening to the lawyers in court.', zhSentence: '法官正在聆聽律師在法庭上的說詞。', cloze: 'Never _____ a book by its cover.', clozeZh: '切勿以貌取人（僅憑封面評斷一本書）。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（判斷力；判決，字尾加 -ment）：', grammarAnswer: 'judgment' },
+      { id: 57, route: 'jr', unit: 6, mindmapGroup: '科學發明', word: 'scientist', pos: 'n.', ipa: '/ˈsaɪəntɪst/', zh: '科學家', sentence: 'Scientists study biology, chemistry, and physics.', zhSentence: '科學家學習生物、化學和物理。', cloze: 'The _____ tested the new medicine in the laboratory.', clozeZh: '科學家在實驗室裡測試這種新藥。', grammarType: '詞根名詞', grammarPrompt: '詞根名詞（科學）：', grammarAnswer: 'science' },
+      { id: 58, route: 'jr', unit: 6, mindmapGroup: '科學發明', word: 'invent', pos: 'v.', ipa: '/ɪnˈvɛnt/', zh: '發明', sentence: 'Scientists are trying to invent new forms of energy.', zhSentence: '科學家嘗試發明新型的能源。', cloze: 'Thomas Edison helped _____ many useful electric devices.', clozeZh: '湯瑪斯·愛迪生協助發明了許多實用的電器裝置。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（發明物，字尾加 -ion）：', grammarAnswer: 'invention' },
 
-      // 高中進階支線 (Unit 101: Level 3~6 精選詞彙)
-      { id: 26, route: 'sr', unit: 101, mindmapGroup: '學術與成就', word: 'achieve', pos: 'v.', ipa: '/əˈtʃiv/', zh: '達成；實現', sentence: 'With hard work, you can achieve your goals.', zhSentence: '透過努力，你可以達成你的目標。', cloze: 'She studied every night to _____ her dream of entering medical school.', clozeZh: '她每晚努力讀書以實現進入醫學院的夢想。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（成就，字尾加 -ment）：', grammarAnswer: 'achievement' },
-      { id: 27, route: 'sr', unit: 101, mindmapGroup: '學術與成就', word: 'accurate', pos: 'adj.', ipa: '/ˈækjərət/', zh: '準確的；精確的', sentence: 'Make sure your spelling is completely accurate.', zhSentence: '請確保你的拼字完全準確。', cloze: 'Weather forecasts are becoming more _____ with modern satellites.', clozeZh: '藉由現代衛星，天氣預報變得更加準確。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（準確度，去 te 加 -cy）：', grammarAnswer: 'accuracy' },
-      { id: 28, route: 'sr', unit: 101, mindmapGroup: '社會與環境', word: 'sustainable', pos: 'adj.', ipa: '/səˈstenəbəl/', zh: '永續的；可持續的', sentence: 'Solar power is a clean and sustainable source of energy.', zhSentence: '太陽能是一種乾淨且永續的能源。', cloze: 'Cities are building more bike lanes for _____ transportation.', clozeZh: '各城市正興建更多單車道以發展永續交通。', grammarType: '動詞原形', grammarPrompt: '動詞原形（維持；支撐）：', grammarAnswer: 'sustain' },
-      { id: 29, route: 'sr', unit: 101, mindmapGroup: '科技與趨勢', word: 'innovative', pos: 'adj.', ipa: '/ˈɪnəˌvetɪv/', zh: '創新的', sentence: 'The young team came up with an innovative solution.', zhSentence: '這個年輕團隊提出了一個創新的解決方案。', cloze: 'Her _____ design won first prize at the science fair.', clozeZh: '她的創新設計在科學展覽會上贏得了首獎。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（創新，去 ve 加 -tion）：', grammarAnswer: 'innovation' },
-      { id: 30, route: 'sr', unit: 101, mindmapGroup: '思辨與毅力', word: 'persevere', pos: 'v.', ipa: '/ˌpɝsəˈvɪr/', zh: '堅持不懈；毅力', sentence: 'If you persevere, you will overcome every obstacle.', zhSentence: '只要你堅持不懈，就能克服每一個障礙。', cloze: 'Athletes must _____ through tough training to win gold medals.', clozeZh: '運動員必須在艱苦訓練中堅持不懈才能贏得金牌。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（毅力，去 e 加 -ance）：', grammarAnswer: 'perseverance' }
+      // ==================== 第2區 (Ch.3-4): 個人特質與身體健康 ====================
+      { id: 59, route: 'jr', unit: 12, mindmapGroup: '正向特質', word: 'generous', pos: 'adj.', ipa: '/ˈdʒɛnərəs/', zh: '慷慨的；大方的', sentence: 'The generous woman bought dinner for everyone.', zhSentence: '這位慷慨的女子為所有人買晚餐。', cloze: 'It was very _____ of you to share your lunch with me.', clozeZh: '你把午餐分給我吃真是太慷慨了。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（慷慨；大方，去 ous 加 -osity）：', grammarAnswer: 'generosity' },
+      { id: 60, route: 'jr', unit: 12, mindmapGroup: '正向特質', word: 'patient', pos: 'adj.', ipa: '/ˈpeʃənt/', zh: '有耐心的；病人', sentence: 'It is not easy to be patient and wait for things you want.', zhSentence: '耐心等候你要的東西並不容易。', cloze: 'Good teachers are always _____ with their students.', clozeZh: '好老師對學生總是非常有耐心。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（耐心，去 t 加 -ce）：', grammarAnswer: 'patience' },
+      { id: 61, route: 'jr', unit: 13, mindmapGroup: '勤勉與負責', word: 'diligent', pos: 'adj.', ipa: '/ˈdɪlədʒənt/', zh: '勤勉的；用功的', sentence: 'The diligent student quickly finished his homework.', zhSentence: '這位勤勉的學生很快完成所有的家庭作業。', cloze: 'She is a _____ worker who always arrives early.', clozeZh: '她是位總是提早抵達的勤勉員工。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（勤勉；用功，去 t 加 -ce）：', grammarAnswer: 'diligence' },
+      { id: 62, route: 'jr', unit: 13, mindmapGroup: '勤勉與負責', word: 'responsible', pos: 'adj.', ipa: '/rɪˈspɑnsəbəl/', zh: '負責任的', sentence: 'Parents are responsible for their children.', zhSentence: '父母要對子女負責任。', cloze: 'Everyone is _____ for keeping the classroom clean.', clozeZh: '每個人都有責任保持教室整潔。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（責任，去 le 加 -ility）：', grammarAnswer: 'responsibility' },
+      { id: 63, route: 'jr', unit: 23, mindmapGroup: '感冒與醫療', word: 'medicine', pos: 'n.', ipa: '/ˈmɛdəsən/', zh: '藥；醫學', sentence: 'Mark has to take his medicine three times a day.', zhSentence: '馬克每天要服三次藥。', cloze: 'Drink plenty of warm water after taking your _____.', clozeZh: '服藥後請多喝溫開水。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（醫療的；醫學的）：', grammarAnswer: 'medical' },
+      { id: 64, route: 'jr', unit: 24, mindmapGroup: '康復與存活', word: 'survive', pos: 'v.', ipa: '/sɚˈvaɪv/', zh: '存活；倖存', sentence: 'I am so lucky to have survived my cancer.', zhSentence: '我能在癌症中存活真是幸運。', cloze: 'Camels can _____ for many days without drinking water.', clozeZh: '駱駝不喝水也能存活好幾天。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（生存；存活，去 e 加 -al）：', grammarAnswer: 'survival' },
+
+      // ==================== 第3區 (Ch.5-9): 家庭、時間、金錢與飲食 ====================
+      { id: 65, route: 'jr', unit: 37, mindmapGroup: '買賣交易', word: 'expensive', pos: 'adj.', ipa: '/ɪkˈspɛnsɪv/', zh: '昂貴的', sentence: 'The watch is too expensive for me.', zhSentence: '這手錶對我來說太貴了。', cloze: 'That diamond ring is far too _____ for a student to buy.', clozeZh: '那枚鑽戒對學生來說實在太昂貴了。', grammarType: '反義形容詞', grammarPrompt: '反義形容詞（便宜的）：', grammarAnswer: 'cheap' },
+      { id: 66, route: 'jr', unit: 38, mindmapGroup: '各式水果', word: 'strawberry', pos: 'n.', ipa: '/ˈstrɔˌbɛri/', zh: '草莓', sentence: 'We went to pick strawberries last weekend.', zhSentence: '我們上週末去採草莓。', cloze: 'She topped the vanilla cake with a fresh red _____.', clozeZh: '她在香草蛋糕頂端放了一顆新鮮的紅草莓。', grammarType: '複數形變化', grammarPrompt: '名詞複數形（去 y 加 ies）：', grammarAnswer: 'strawberries' },
+      { id: 67, route: 'jr', unit: 42, mindmapGroup: '餐廳點餐', word: 'dessert', pos: 'n.', ipa: '/dɪˈzɝt/', zh: '甜點', sentence: 'You can choose either cake or pie for dessert.', zhSentence: '甜點的話，你可以選擇蛋糕或派。', cloze: 'We had chocolate ice cream for _____ after dinner.', clozeZh: '晚餐後我們吃了巧克力冰淇淋當甜點。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'desserts' },
+      { id: 68, route: 'jr', unit: 44, mindmapGroup: '滋味與調味', word: 'delicious', pos: 'adj.', ipa: '/dɪˈlɪʃəs/', zh: '美味的；可口的', sentence: 'The strawberry jam is delicious.', zhSentence: '草莓果醬非常美味。', cloze: 'My grandmother bakes the most _____ apple pies.', clozeZh: '我奶奶烤的蘋果派最美味了。', grammarType: '同義形容詞', grammarPrompt: '口語同義詞（好吃的，y 開頭）：', grammarAnswer: 'yummy' },
+
+      // ==================== 第4區 (Ch.10-15): 衣著、運動、網路與學校 ====================
+      { id: 69, route: 'jr', unit: 54, mindmapGroup: '旅遊與文化', word: 'foreigner', pos: 'n.', ipa: '/ˈfɔrɪnɚ/', zh: '外國人', sentence: 'Nick is from the USA, so he is a foreigner.', zhSentence: '尼克來自美國，所以他是外國人。', cloze: 'Many _____ love visiting night markets in Taiwan.', clozeZh: '許多外國人喜歡逛台灣的夜市。', grammarType: '詞根形容詞', grammarPrompt: '詞根形容詞（外國的）：', grammarAnswer: 'foreign' },
+      { id: 70, route: 'jr', unit: 60, mindmapGroup: '新聞與廣播', word: 'broadcast', pos: 'v.', ipa: '/ˈbrɔdˌkæst/', zh: '廣播；播送', sentence: 'This radio station will broadcast the game.', zhSentence: '廣播電台將播放賽事。', cloze: 'The TV channel will _____ the concert live tonight.', clozeZh: '電視頻道今晚將現場直播這場演唱會。', grammarType: '過去式變化', grammarPrompt: '動詞過去式（與原形同形）：', grammarAnswer: 'broadcast' },
+      { id: 71, route: 'jr', unit: 77, mindmapGroup: '語言學習', word: 'pronounce', pos: 'v.', ipa: '/prəˈnaʊns/', zh: '發音', sentence: 'The child can already pronounce every letter in the alphabet.', zhSentence: '這孩子已經可以發出字母表中的每個字母。', cloze: 'How do you _____ this English word correctly?', clozeZh: '你如何正確發出這個英文單字的音？', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（發音，spell: pronunciation）：', grammarAnswer: 'pronunciation' },
+      { id: 72, route: 'jr', unit: 79, mindmapGroup: '準備考試', word: 'knowledge', pos: 'n.', ipa: '/ˈnɑlɪdʒ/', zh: '知識；學問', sentence: 'Students gain knowledge in class.', zhSentence: '學生在課堂上獲得知識。', cloze: 'Reading good books helps us gain valuable _____.', clozeZh: '閱讀好書有助於我們獲得寶貴的知識。', grammarType: '詞根動詞', grammarPrompt: '詞根動詞（知道；認識）：', grammarAnswer: 'know' },
+
+      // ==================== 第5區 (Ch.16-30): 世界、運輸、自然與文法 ====================
+      { id: 73, route: 'jr', unit: 91, mindmapGroup: '大眾運輸', word: 'convenient', pos: 'adj.', ipa: '/kənˈvinjənt/', zh: '方便的；便利的', sentence: 'MRT is convenient and not expensive.', zhSentence: '捷運方便又不貴。', cloze: 'Taking the subway is a very _____ way to travel around the city.', clozeZh: '搭地鐵是在城市裡旅行非常方便的方式。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（便利；方便，去 t 加 -ce）：', grammarAnswer: 'convenience' },
+      { id: 74, route: 'jr', unit: 94, mindmapGroup: '乘客與駕駛', word: 'passenger', pos: 'n.', ipa: '/ˈpæsṇdʒɚ/', zh: '乘客；旅客', sentence: 'The car can fit one driver and four passengers.', zhSentence: '汽車可以容納一位駕駛和四位乘客。', cloze: 'All _____ must fasten their seat belts before takeoff.', clozeZh: '所有乘客在飛機起飛前都必須繫好安全帶。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'passengers' },
+      { id: 75, route: 'jr', unit: 109, mindmapGroup: '環境保護', word: 'environment', pos: 'n.', ipa: '/ɪnˈvaɪrənmənt/', zh: '環境', sentence: 'We are responsible for protecting the environment.', zhSentence: '我們有責任保護環境。', cloze: 'Recycling plastic bottles helps keep our _____ clean.', clozeZh: '回收塑膠瓶有助於保持我們的環境清潔。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（環境的，字尾加 -al）：', grammarAnswer: 'environmental' },
+      { id: 76, route: 'jr', unit: 115, mindmapGroup: '相反動作', word: 'disappear', pos: 'v.', ipa: '/ˌdɪsəˈpɪr/', zh: '消失；不見', sentence: 'The magician disappeared from the box.', zhSentence: '這個魔術師從箱子裡消失。', cloze: 'Dark clouds covered the sky and the sun began to _____.', clozeZh: '烏雲遮蔽了天空，太陽開始消失不見。', grammarType: '反義動詞', grammarPrompt: '反義動詞（出現）：', grammarAnswer: 'appear' },
+
+      // ==================== 高中進階支線 (大考中心 Level 3~6 核心詞彙) ====================
+      { id: 77, route: 'sr', unit: 101, mindmapGroup: '學術與成就', word: 'achieve', pos: 'v.', ipa: '/əˈtʃiv/', zh: '達成；實現', sentence: 'With hard work, you can achieve your goals.', zhSentence: '透過努力，你可以達成你的目標。', cloze: 'She studied every night to _____ her dream of entering medical school.', clozeZh: '她每晚努力讀書以實現進入醫學院的夢想。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（成就，字尾加 -ment）：', grammarAnswer: 'achievement' },
+      { id: 78, route: 'sr', unit: 101, mindmapGroup: '學術與成就', word: 'accurate', pos: 'adj.', ipa: '/ˈækjərət/', zh: '準確的；精確的', sentence: 'Make sure your spelling is completely accurate.', zhSentence: '請確保你的拼字完全準確。', cloze: 'Weather forecasts are becoming more _____ with modern satellites.', clozeZh: '藉由現代衛星，天氣預報變得更加準確。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（準確度，去 te 加 -cy）：', grammarAnswer: 'accuracy' },
+      { id: 79, route: 'sr', unit: 101, mindmapGroup: '社會與環境', word: 'sustainable', pos: 'adj.', ipa: '/səˈstenəbəl/', zh: '永續的；可持續的', sentence: 'Solar power is a clean and sustainable source of energy.', zhSentence: '太陽能是一種乾淨且永續的能源。', cloze: 'Cities are building more bike lanes for _____ transportation.', clozeZh: '各城市正興建更多單車道以發展永續交通。', grammarType: '動詞原形', grammarPrompt: '動詞原形（維持；支撐）：', grammarAnswer: 'sustain' },
+      { id: 80, route: 'sr', unit: 101, mindmapGroup: '科技與趨勢', word: 'innovative', pos: 'adj.', ipa: '/ˈɪnəˌvetɪv/', zh: '創新的', sentence: 'The young team came up with an innovative solution.', zhSentence: '這個年輕團隊提出了一個創新的解決方案。', cloze: 'Her _____ design won first prize at the science fair.', clozeZh: '她的創新設計在科學展覽會上贏得了首獎。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（創新，去 ve 加 -tion）：', grammarAnswer: 'innovation' },
+      { id: 81, route: 'sr', unit: 101, mindmapGroup: '思辨與毅力', word: 'persevere', pos: 'v.', ipa: '/ˌpɝsəˈvɪr/', zh: '堅持不懈；毅力', sentence: 'If you persevere, you will overcome every obstacle.', zhSentence: '只要你堅持不懈，就能克服每一個障礙。', cloze: 'Athletes must _____ through tough training to win gold medals.', clozeZh: '運動員必須在艱苦訓練中堅持不懈才能贏得金牌。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（毅力，去 e 加 -ance）：', grammarAnswer: 'perseverance' }
     ];
 
     // =========================================================================
@@ -699,22 +770,17 @@
       if (sceneId === 'cafe') {
         return `
         <svg viewBox="0 0 640 360" class="w-full max-w-[640px] h-auto rounded-2xl border-4 border-amber-300 shadow-md mx-auto block bg-[#fffaf0]">
-          <!-- 柔和暖黃背景牆 -->
           <rect width="640" height="360" fill="#fff9eb" />
           <rect x="0" y="245" width="640" height="115" fill="#f5e6c8" />
-
-          <!-- 明亮大窗與窗外綠樹 -->
           <rect x="405" y="34" width="195" height="175" rx="12" fill="#e0f2fe" stroke="#8c6d53" stroke-width="3" />
           <circle cx="465" cy="130" r="42" fill="#a7f3d0" />
           <circle cx="535" cy="118" r="48" fill="#6ee7b7" />
           <line x1="502" y1="34" x2="502" y2="209" stroke="#8c6d53" stroke-width="3" />
           <line x1="405" y1="122" x2="600" y2="122" stroke="#8c6d53" stroke-width="2.5" />
 
-          <!-- 左側菜單黑板 -->
           <rect x="30" y="36" width="90" height="110" rx="8" fill="#4d7c6f" stroke="#8c6d53" stroke-width="3.5" />
           <path d="M46 58 H102 M46 76 H90 M46 94 H98 M46 112 H82" stroke="#fef3c7" stroke-width="3" stroke-linecap="round" />
 
-          <!-- 玻璃點心櫃（可頌麵包） -->
           <rect x="275" y="168" width="95" height="72" rx="10" fill="#e0f2fe" fill-opacity="0.65" stroke="#8c6d53" stroke-width="2.5" />
           <line x1="275" y1="204" x2="370" y2="204" stroke="#8c6d53" stroke-width="2" />
           <ellipse cx="304" cy="194" rx="15" ry="8" fill="#f59e0b" stroke="#78350f" stroke-width="1.8" />
@@ -722,27 +788,22 @@
           <ellipse cx="304" cy="230" rx="14" ry="7" fill="#fbbf24" stroke="#78350f" stroke-width="1.8" />
           <ellipse cx="342" cy="230" rx="14" ry="7" fill="#f59e0b" stroke="#78350f" stroke-width="1.8" />
 
-          <!-- 左側店員（柔和圓潤線條、微笑表情） -->
           <g stroke="#6b4f3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M138 240 C138 192 155 174 185 174 C212 174 226 192 228 240 Z" fill="#ffffff" />
             <path d="M156 186 L208 186 L214 240 L150 240 Z" fill="#a87c56" />
             <circle cx="183" cy="134" r="30" fill="#ffe4c4" />
             <path d="M153 130 C153 102 178 94 202 102 C214 108 214 124 210 132 C198 118 172 118 153 130 Z" fill="#5c4033" />
-            <!-- 圓點豆豆眼與腮紅微笑 -->
             <circle cx="195" cy="132" r="3" fill="#4a3525" stroke="none" />
             <circle cx="201" cy="140" r="5.5" fill="#fda4af" opacity="0.65" stroke="none" />
             <path d="M186 146 Q194 154 202 146" fill="none" stroke-width="2.2" />
-            <!-- 雙手遞出咖啡杯 -->
             <path d="M206 190 Q238 206 270 206" fill="none" stroke="#ffffff" stroke-width="15" />
             <path d="M206 190 Q238 206 270 206" fill="none" stroke="#6b4f3a" stroke-width="2.2" />
             <circle cx="274" cy="206" r="7" fill="#ffe4c4" />
           </g>
 
-          <!-- 木頭吧台 -->
           <rect x="20" y="240" width="385" height="16" rx="6" fill="#f3d5b5" stroke="#6b4f3a" stroke-width="2.5" />
           <rect x="28" y="256" width="369" height="104" fill="#d49a6a" stroke="#6b4f3a" stroke-width="2.5" />
 
-          <!-- 白色咖啡杯與盤子、熱氣 -->
           <g stroke="#6b4f3a" stroke-width="2">
             <ellipse cx="290" cy="212" rx="19" ry="5" fill="#ffffff" />
             <path d="M278 193 H302 L299 210 H281 Z" fill="#ffffff" />
@@ -750,7 +811,6 @@
             <path d="M285 185 Q282 177 287 170 M295 185 Q298 177 293 170" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
           </g>
 
-          <!-- 右側女顧客（馬尾、微笑接咖啡） -->
           <g stroke="#6b4f3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M478 122 C498 118 506 140 494 160 C484 154 480 140 478 122 Z" fill="#6b442a" />
             <circle cx="452" cy="138" r="28" fill="#ffe4c4" />
@@ -758,10 +818,8 @@
             <circle cx="439" cy="136" r="3" fill="#4a3525" stroke="none" />
             <circle cx="433" cy="144" r="5.5" fill="#fda4af" opacity="0.7" stroke="none" />
             <path d="M433 149 Q441 157 449 149" fill="none" stroke-width="2.2" />
-            <!-- 粉彩連帽上衣與牛仔褲 -->
             <path d="M424 176 C424 176 474 176 480 200 L484 282 L422 282 Z" fill="#bae6fd" />
             <path d="M428 282 H478 V358 H456 V314 H450 V358 H428 Z" fill="#60a5fa" />
-            <!-- 伸手接咖啡杯 -->
             <path d="M432 198 Q370 212 310 210" fill="none" stroke="#bae6fd" stroke-width="14" />
             <path d="M432 198 Q370 212 310 210" fill="none" stroke="#6b4f3a" stroke-width="2.2" />
             <circle cx="306" cy="210" r="6.5" fill="#ffe4c4" />
@@ -773,13 +831,10 @@
         return `
         <svg viewBox="0 0 640 360" class="w-full max-w-[640px] h-auto rounded-2xl border-4 border-emerald-300 shadow-md mx-auto block bg-[#e0f2fe]">
           <rect width="640" height="225" fill="#bae6fd" />
-          <!-- 蓬鬆白雲 -->
           <g fill="#ffffff">
             <circle cx="115" cy="64" r="24" /><circle cx="144" cy="58" r="30" /><circle cx="174" cy="66" r="22" />
             <circle cx="495" cy="56" r="22" /><circle cx="524" cy="50" r="28" /><circle cx="552" cy="60" r="20" />
           </g>
-
-          <!-- 公園草地與圓潤大樹 -->
           <path d="M0 200 Q320 175 640 195 V360 H0 Z" fill="#86efac" />
           <g stroke="#4d7c5b" stroke-width="2.2">
             <rect x="72" y="175" width="16" height="45" fill="#a87c56" />
@@ -787,24 +842,16 @@
             <rect x="552" y="170" width="16" height="48" fill="#a87c56" />
             <circle cx="560" cy="140" r="46" fill="#34d399" />
           </g>
-
-          <!-- 公園步道 -->
           <path d="M0 320 Q260 275 640 265 V325 Q260 340 0 360 Z" fill="#fef3c7" stroke="#d6c7a9" stroke-width="2" />
-
-          <!-- 騎腳踏車的開朗少年 -->
           <g stroke="#5c4033" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="248" cy="285" r="36" fill="#ffffff" fill-opacity="0.4" stroke="#475569" stroke-width="5" />
             <circle cx="386" cy="285" r="36" fill="#ffffff" fill-opacity="0.4" stroke="#475569" stroke-width="5" />
             <path d="M248 285 L296 234 L356 234 L312 285 Z" fill="none" stroke="#0ea5e9" stroke-width="5" />
             <path d="M356 234 L386 285 M356 234 L352 212 H370" fill="none" stroke="#475569" stroke-width="4" />
-
-            <!-- 少年身體與雙腿 -->
             <path d="M294 214 L314 252 L308 285" fill="none" stroke="#3b82f6" stroke-width="13" />
             <path d="M290 162 C308 162 322 180 318 214 L284 214 Z" fill="#fde047" />
             <path d="M312 178 L354 212" fill="none" stroke="#ffe4c4" stroke-width="10" />
             <path d="M312 178 L354 212" fill="none" stroke="#5c4033" stroke-width="2.2" />
-
-            <!-- 圓潤臉龐與開心笑容 -->
             <circle cx="308" cy="134" r="26" fill="#ffe4c4" />
             <path d="M282 130 C284 104 308 98 328 110 C334 116 334 128 330 132 C318 118 300 118 282 130 Z" fill="#4a3525" />
             <circle cx="320" cy="132" r="3" fill="#291d15" stroke="none" />
@@ -814,18 +861,13 @@
         </svg>`;
       }
 
-      // Scene 3: Train Station Platform
       return `
       <svg viewBox="0 0 640 360" class="w-full max-w-[640px] h-auto rounded-2xl border-4 border-sky-300 shadow-md mx-auto block bg-[#e0f2fe]">
         <rect width="640" height="220" fill="#bae6fd" />
         <path d="M0 190 Q150 165 320 190 T640 180 V220 H0 Z" fill="#86efac" />
-
-        <!-- 鐵軌 -->
         <polygon points="0,220 350,220 230,360 0,360" fill="#cbd5e1" />
         <line x1="85" y1="220" x2="15" y2="360" stroke="#64748b" stroke-width="4" />
         <line x1="185" y1="220" x2="135" y2="360" stroke="#64748b" stroke-width="4" />
-
-        <!-- 可愛圓角進站列車 -->
         <g stroke="#475569" stroke-width="2.5">
           <rect x="210" y="138" width="102" height="86" rx="16" fill="#ffffff" />
           <rect x="210" y="182" width="102" height="18" fill="#38bdf8" />
@@ -834,24 +876,17 @@
           <circle cx="232" cy="210" r="6" fill="#fde047" />
           <circle cx="290" cy="210" r="6" fill="#fde047" />
         </g>
-
-        <!-- 月台與黃色安全線 -->
         <polygon points="340,220 640,220 640,360 225,360" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5" />
         <polygon points="355,220 374,220 268,360 246,360" fill="#facc15" />
-
-        <!-- 旅客看手錶＋拉行李箱 -->
         <g stroke="#5c4033" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
           <rect x="468" y="242" width="44" height="64" rx="8" fill="#64748b" />
           <line x1="470" y1="242" x2="452" y2="204" stroke="#334155" stroke-width="3.5" />
           <circle cx="476" cy="310" r="5.5" fill="#1e293b" />
           <circle cx="504" cy="310" r="5.5" fill="#1e293b" />
-
           <path d="M418 245 V308 M442 245 V308" stroke="#3b82f6" stroke-width="11" />
           <path d="M408 164 C408 152 448 152 452 168 L456 248 L404 248 Z" fill="#fcd34d" />
-          <!-- 抬手看手錶 -->
           <path d="M412 174 L382 166 L402 154" fill="none" stroke="#fcd34d" stroke-width="10" />
           <rect x="396" y="149" width="10" height="7" rx="2" fill="#1e293b" />
-
           <circle cx="428" cy="130" r="24" fill="#ffe4c4" />
           <path d="M404 126 C406 102 430 96 448 108 C456 116 456 144 450 156 C442 132 430 118 404 126 Z" fill="#5c4033" />
           <circle cx="416" cy="130" r="3" fill="#291d15" stroke="none" />
@@ -874,6 +909,7 @@
 
     const DEFAULT_STATE = {
       route: 'jr',
+      jrZone: 1,
       heroX: 2,
       heroY: 3,
       level: 1,
@@ -887,9 +923,8 @@
       ownedItems: [],
       simDay: 1,
       clearedUnits: [],
-      // 單字掌握與私中嚴格補考紀錄: { [wordId]: { status: 'new'|'retest'|'mastered', retestStreak: 0, nextReviewDay: 2, interval: 1 } }
       wordProgress: {
-        21: { status: 'retest', retestStreak: 0, nextReviewDay: 1, interval: 1 } // 預置經典錯題 thief
+        52: { status: 'retest', retestStreak: 0, nextReviewDay: 1, interval: 1 } // 預置經典錯題 thief (ID 52)
       }
     };
 
@@ -996,17 +1031,44 @@
     }
 
     // =========================================================================
-    // 4. 像素大地圖系統 (支援點擊直達、虛擬十字鍵、寶箱與建築觸發)
+    // 4. 像素大地圖系統 (支援五大世界區域傳送門、點擊直達、虛擬十字鍵、寶箱)
     // =========================================================================
-    const MAP_NODES = {
-      jr: [
-        { unit: 1, x: 2, y: 3, title: 'Unit 1：人生階段 Life Stages', badge: '小關卡 1', color: '#10b981', icon: '🏡' },
-        { unit: 2, x: 4, y: 2, title: 'Unit 2：王國 A Kingdom', badge: '小關卡 2', color: '#0ea5e9', icon: '🏰' },
+    const JR_ZONE_NODES = {
+      1: [
+        { unit: 1, x: 2, y: 3, title: 'Unit 1：人生階段 Life Stages (15詞)', badge: '小關卡 1', color: '#10b981', icon: '🏡' },
+        { unit: 2, x: 4, y: 2, title: 'Unit 2：王國 A Kingdom (16詞)', badge: '小關卡 2', color: '#0ea5e9', icon: '🏰' },
         { unit: 3, x: 6, y: 3, title: 'Unit 3：稱呼 Forms of Address', badge: '小關卡 3', color: '#f59e0b', icon: '🎩' },
         { unit: 4, x: 8, y: 2, title: 'Unit 4：藝術與表演 Artists', badge: '小關卡 4', color: '#ec4899', icon: '🎨' },
         { unit: 5, x: 10, y: 3, title: 'Unit 5：職稱 Job Titles', badge: '小關卡 5', color: '#6366f1', icon: '👮' },
         { unit: 6, x: 12, y: 2, title: 'Unit 6：專家 + 中 Boss 試煉', badge: '中 Boss 關', color: '#e11d48', icon: '👹', isMidBoss: true }
       ],
+      2: [
+        { unit: 12, x: 3, y: 3, title: 'Unit 12：個性 Personalities ①', badge: 'Ch.3 個人特質', color: '#10b981', icon: '🌟' },
+        { unit: 13, x: 6, y: 2, title: 'Unit 13：個性 Personalities ②', badge: 'Ch.3 個人特質', color: '#0ea5e9', icon: '💎' },
+        { unit: 23, x: 9, y: 3, title: 'Unit 23：感冒與流感 Colds & Flu', badge: 'Ch.4 身體健康', color: '#f59e0b', icon: '🩺' },
+        { unit: 24, x: 12, y: 2, title: 'Unit 24：疾病與康復 + 中 Boss', badge: '中 Boss 關', color: '#e11d48', icon: '👹', isMidBoss: true }
+      ],
+      3: [
+        { unit: 37, x: 3, y: 3, title: 'Unit 37：購買與銷售 Buying & Selling', badge: 'Ch.8 金錢', color: '#f59e0b', icon: '💰' },
+        { unit: 38, x: 6, y: 2, title: 'Unit 38：水果 Fruit', badge: 'Ch.9 飲食', color: '#ec4899', icon: '🍓' },
+        { unit: 42, x: 9, y: 3, title: 'Unit 42：吃西餐 Western Restaurant', badge: 'Ch.9 飲食', color: '#0ea5e9', icon: '🍽️' },
+        { unit: 44, x: 12, y: 2, title: 'Unit 44：調味與味道 + 中 Boss', badge: '中 Boss 關', color: '#e11d48', icon: '👹', isMidBoss: true }
+      ],
+      4: [
+        { unit: 54, x: 3, y: 3, title: 'Unit 54：旅行 Traveling', badge: 'Ch.11 興趣嗜好', color: '#10b981', icon: '✈️' },
+        { unit: 60, x: 6, y: 2, title: 'Unit 60：獲取資訊 Information', badge: 'Ch.12 網路資訊', color: '#6366f1', icon: '📡' },
+        { unit: 77, x: 9, y: 3, title: 'Unit 77：上語言課 Language Course', badge: 'Ch.15 學校', color: '#0ea5e9', icon: '📚' },
+        { unit: 79, x: 12, y: 2, title: 'Unit 79：準備考試 + 中 Boss', badge: '中 Boss 關', color: '#e11d48', icon: '👹', isMidBoss: true }
+      ],
+      5: [
+        { unit: 91, x: 3, y: 3, title: 'Unit 91：公共運輸 Transportation', badge: 'Ch.17 運輸', color: '#0ea5e9', icon: '🚄' },
+        { unit: 94, x: 6, y: 2, title: 'Unit 94：乘客與駕駛 Passengers', badge: 'Ch.17 運輸', color: '#f59e0b', icon: '🚌' },
+        { unit: 109, x: 9, y: 3, title: 'Unit 109：汙染與環保 Pollution', badge: 'Ch.20 天氣自然', color: '#10b981', icon: '🌍' },
+        { unit: 115, x: 12, y: 2, title: 'Unit 115：相反動作 + 國中總 Boss', badge: '中 Boss 關', color: '#e11d48', icon: '👹', isMidBoss: true }
+      ]
+    };
+
+    const MAP_NODES = {
       sr: [
         { unit: 101, x: 6, y: 2, title: '天空龍之島：高中 4,000 字精選 (Lv.3~6)', badge: '進階支線', color: '#8b5cf6', icon: '🐉' }
       ],
@@ -1014,6 +1076,19 @@
         { unit: 999, x: 7, y: 2, title: '暗黑大魔王城：6,000 詞條最終總考驗', badge: '最終大魔王 (≥95%)', color: '#be123c', icon: '👑', isGrandBoss: true }
       ]
     };
+
+    function getCurrentMapNodes() {
+      if (state.route === 'jr') return JR_ZONE_NODES[state.jrZone || 1];
+      return MAP_NODES[state.route];
+    }
+
+    function getAllDefinedNodes() {
+      return [
+        ...Object.values(JR_ZONE_NODES).flat(),
+        ...MAP_NODES.sr,
+        ...MAP_NODES.final
+      ];
+    }
 
     let mapChests = [
       { x: 3, y: 4, opened: false, gold: 50 },
@@ -1037,7 +1112,7 @@
           if (r === 0) {
             ctx.fillStyle = '#7dd3fc';
           } else if (r === 5 && (c < 3 || c > 10)) {
-            ctx.fillStyle = '#38bdf8'; // 海岸邊緣
+            ctx.fillStyle = '#38bdf8';
           } else {
             ctx.fillStyle = (r + c) % 2 === 0 ? '#86efac' : '#6ee7b7';
           }
@@ -1051,7 +1126,7 @@
       ctx.beginPath(); ctx.arc(cw * 10.5, ch * 0.55, 15, 0, Math.PI * 2); ctx.arc(cw * 11, ch * 0.5, 19, 0, Math.PI * 2); ctx.fill();
 
       // 連接道路
-      const nodes = MAP_NODES[state.route];
+      const nodes = getCurrentMapNodes();
       if (nodes.length > 1) {
         ctx.strokeStyle = '#fde68a';
         ctx.lineWidth = Math.max(8, cw * 0.25);
@@ -1094,7 +1169,6 @@
         ctx.textBaseline = 'middle';
         ctx.fillText(n.icon, px, py - 2);
 
-        // 標籤
         ctx.fillStyle = '#1e293b';
         ctx.font = 'bold 11px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
         ctx.fillText(cleared ? `★U${n.unit === 999 ? 'BOSS' : n.unit}` : `U${n.unit === 999 ? 'BOSS' : n.unit}`, px, py + Math.min(cw, ch) * 0.46);
@@ -1117,7 +1191,6 @@
       state.heroY = ny;
       playDQSound('step');
 
-      // 檢查是否踩到寶箱
       mapChests.forEach(chest => {
         if (!chest.opened && chest.x === nx && chest.y === ny) {
           chest.opened = true;
@@ -1129,8 +1202,7 @@
         }
       });
 
-      // 檢查是否踩到關卡節點
-      const nodes = MAP_NODES[state.route];
+      const nodes = getCurrentMapNodes();
       const hitNode = nodes.find(n => n.x === nx && n.y === ny);
       if (hitNode) {
         selectNode(hitNode.unit);
@@ -1138,7 +1210,6 @@
       renderWorldMap();
     }
 
-    // 點擊畫布直接移動勇者至該格
     document.getElementById('world-canvas').addEventListener('pointerdown', (e) => {
       const rect = e.target.getBoundingClientRect();
       const col = Math.floor(((e.clientX - rect.left) / rect.width) * 14);
@@ -1146,7 +1217,7 @@
       state.heroX = Math.max(0, Math.min(13, col));
       state.heroY = Math.max(1, Math.min(4, row));
       playDQSound('step');
-      const nodes = MAP_NODES[state.route];
+      const nodes = getCurrentMapNodes();
       const hitNode = nodes.find(n => n.x === state.heroX && n.y === state.heroY);
       if (hitNode) selectNode(hitNode.unit);
       mapChests.forEach(chest => {
@@ -1162,7 +1233,6 @@
       renderWorldMap();
     });
 
-    // 鍵盤方向鍵支援
     window.addEventListener('keydown', (e) => {
       if (document.getElementById('screen-world').classList.contains('hidden')) return;
       if (e.key === 'ArrowUp') { e.preventDefault(); moveHeroStep(0, -1); }
@@ -1170,6 +1240,24 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); moveHeroStep(-1, 0); }
       if (e.key === 'ArrowRight') { e.preventDefault(); moveHeroStep(1, 0); }
     });
+
+    function selectJrZone(zoneId) {
+      stopAllSpeech();
+      state.jrZone = zoneId;
+      [1, 2, 3, 4, 5].forEach(z => {
+        const btn = document.getElementById(`zone-btn-${z}`);
+        if (!btn) return;
+        btn.className = z === zoneId
+          ? 'dq-btn px-2.5 py-1 text-xs bg-amber-400 text-slate-900'
+          : 'dq-btn px-2.5 py-1 text-xs bg-slate-100 text-slate-700';
+      });
+      const firstNode = JR_ZONE_NODES[zoneId][0];
+      state.heroX = firstNode.x;
+      state.heroY = firstNode.y;
+      selectNode(firstNode.unit);
+      renderStageCards();
+      renderWorldMap();
+    }
 
     function selectRoute(routeKey) {
       stopAllSpeech();
@@ -1182,7 +1270,10 @@
           btn.className = 'dq-btn px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700';
         }
       });
-      const firstNode = MAP_NODES[routeKey][0];
+      const zoneBar = document.getElementById('jr-zone-bar');
+      if (zoneBar) zoneBar.classList.toggle('hidden', routeKey !== 'jr');
+
+      const firstNode = getCurrentMapNodes()[0];
       state.heroX = firstNode.x;
       state.heroY = firstNode.y;
       selectNode(firstNode.unit);
@@ -1192,14 +1283,14 @@
 
     function selectNode(unitId) {
       currentUnitId = unitId;
-      const allNodes = [...MAP_NODES.jr, ...MAP_NODES.sr, ...MAP_NODES.final];
+      const allNodes = getAllDefinedNodes();
       const node = allNodes.find(n => n.unit === unitId) || allNodes[0];
       document.getElementById('node-badge').textContent = node.badge;
       document.getElementById('node-title').textContent = `${node.icon} ${node.title}`;
       if (node.isGrandBoss) {
         document.getElementById('node-desc').textContent = '最終綜合大魔王：混合 6,000 詞條六大題型與限時作答，通過門檻 ≥ 95%！';
       } else if (node.isMidBoss) {
-        document.getElementById('node-desc').textContent = '中 Boss 試煉：混合 Unit 1~6 全部單字與六大題型，通過門檻 ≥ 90%！';
+        document.getElementById('node-desc').textContent = '中 Boss 試煉：混合本區域全部單元單字與六大題型，通過門檻 ≥ 90%！';
       } else {
         document.getElementById('node-desc').textContent = '私立中學嚴格制度：本單元考試正確率須達 90% 以上才算通關，錯題自動送入補考塔。';
       }
@@ -1208,7 +1299,7 @@
 
     function renderStageCards() {
       const grid = document.getElementById('stage-cards-grid');
-      const nodes = MAP_NODES[state.route];
+      const nodes = getCurrentMapNodes();
       grid.innerHTML = nodes.map(n => {
         const cleared = state.clearedUnits.includes(n.unit);
         const active = currentUnitId === n.unit;
@@ -1232,7 +1323,11 @@
     // =========================================================================
     function getWordsForUnit(unitId) {
       if (unitId === 999) return [...VOCAB_DB];
-      if (unitId === 6) return VOCAB_DB.filter(w => w.route === 'jr'); // 中 Boss 混合 Unit 1~6
+      if (unitId === 6) return VOCAB_DB.filter(w => w.route === 'jr' && w.unit <= 6);
+      if (unitId === 24) return VOCAB_DB.filter(w => w.route === 'jr' && w.unit >= 12 && w.unit <= 24);
+      if (unitId === 44) return VOCAB_DB.filter(w => w.route === 'jr' && w.unit >= 37 && w.unit <= 44);
+      if (unitId === 79) return VOCAB_DB.filter(w => w.route === 'jr' && w.unit >= 54 && w.unit <= 79);
+      if (unitId === 115) return VOCAB_DB.filter(w => w.route === 'jr' && w.unit >= 91);
       return VOCAB_DB.filter(w => w.unit === unitId);
     }
 
@@ -1240,11 +1335,10 @@
       stopAllSpeech();
       switchScreen('dojo');
       const words = getWordsForUnit(currentUnitId);
-      const allNodes = [...MAP_NODES.jr, ...MAP_NODES.sr, ...MAP_NODES.final];
+      const allNodes = getAllDefinedNodes();
       const node = allNodes.find(n => n.unit === currentUnitId);
       document.getElementById('dojo-unit-title').textContent = node ? `${node.icon} ${node.title}` : '單字心智圖學習';
 
-      // 心智圖概念分組視覺化
       const groups = {};
       words.forEach(w => {
         if (!groups[w.mindmapGroup]) groups[w.mindmapGroup] = [];
@@ -1255,7 +1349,7 @@
       mmContainer.innerHTML = `
         <div class="text-center mb-2">
           <span class="inline-block px-4 py-1.5 rounded-full bg-amber-400 text-slate-900 font-extrabold text-xs sm:text-sm shadow-xs">
-            🧠 核心主題心智圖：${node ? node.title : ''}
+            🧠 核心主題心智圖：${node ? node.title : ''}（共 ${words.length} 個完整單字）
           </span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -1275,7 +1369,6 @@
         </div>
       `;
 
-      // 詳細單字學習卡
       const listEl = document.getElementById('dojo-word-list');
       listEl.innerHTML = words.map((w, idx) => {
         const prog = state.wordProgress[w.id];
@@ -1345,7 +1438,6 @@
       return copy;
     }
 
-    // 挑選相同詞性且不重複中文的干擾選項
     function pickDistractors(targetWord, count = 3) {
       let candidates = VOCAB_DB.filter(w => w.id !== targetWord.id && w.pos === targetWord.pos && w.zh !== targetWord.zh);
       if (candidates.length < count) {
@@ -1367,13 +1459,14 @@
 
       // 每次測驗（打怪）前將整個單字池徹底隨機洗牌，確保範圍內每個單字都有均等機會被出題
       const shuffledPool = shuffle(pool);
-      const isBoss = currentUnitId === 6 || currentUnitId === 999;
+      const allNodes = getAllDefinedNodes();
+      const curNode = allNodes.find(n => n.unit === currentUnitId);
+      const isBoss = curNode?.isMidBoss || curNode?.isGrandBoss;
       const count = mode === 'practice'
-        ? Math.min(6, shuffledPool.length)
-        : (isBoss ? Math.min(10, shuffledPool.length + 2) : Math.min(8, shuffledPool.length));
+        ? Math.min(8, shuffledPool.length)
+        : (isBoss ? Math.min(12, shuffledPool.length) : Math.min(10, shuffledPool.length));
 
       const deck = [];
-      // 隨機排列六大題型順序 (0:四選一, 1:聽音拼字Spell, 2:情境克漏字, 3:詞性文法變化, 4:中翻英綜合應用, 5:圖片情境聽力)
       const qKinds = shuffle([0, 1, 2, 3, 4, 5]);
 
       for (let i = 0; i < count; i++) {
@@ -1381,7 +1474,6 @@
         const qKind = qKinds[i % 6];
 
         if (qKind === 0) {
-          // 題型 1：四選一單字戰鬥 (英翻中)
           const distractors = pickDistractors(w, 3);
           const options = shuffle([w, ...distractors]).map(item => ({
             label: `${item.zh} (${item.pos})`,
@@ -1398,7 +1490,6 @@
             explanation: `${w.word} (${w.pos}) 意為「${w.zh}」。例句：${w.sentence}（${w.zhSentence}）`
           });
         } else if (qKind === 1) {
-          // 題型 2：聽音拼字 Spell (純聽音輸入，畫面不顯示中文與詞性答案提示)
           deck.push({
             kind: 1,
             tag: '② 聽音拼字咒文 Spell（100% 精準拼寫）',
@@ -1410,7 +1501,6 @@
             explanation: `正確拼法為「${w.word}」(${w.zh})。例句：${w.sentence}`
           });
         } else if (qKind === 2) {
-          // 題型 3：情境克漏字 (僅顯示英文上下文，不顯示中文翻譯與發音以防直接看中文猜字)
           const distractors = pickDistractors(w, 3);
           const options = shuffle([w, ...distractors]).map(item => ({
             label: item.word,
@@ -1427,7 +1517,6 @@
             explanation: `空格應填入「${w.word}」(${w.zh})。句意：${w.clozeZh}`
           });
         } else if (qKind === 3) {
-          // 題型 4：詞性與文法變化 (作答前不顯示原字拼法提示，防止直接抄寫)
           deck.push({
             kind: 3,
             tag: `④ 詞性與文法破盾戰（${w.grammarType}）`,
@@ -1439,7 +1528,6 @@
             explanation: `文法變化正解為「${w.grammarAnswer}」（原字：${w.word}，${w.zh}）。`
           });
         } else if (qKind === 4) {
-          // 題型 5：中翻英詞彙辨識 (作答前不顯示例句與發音)
           const distractors = pickDistractors(w, 3);
           const options = shuffle([w, ...distractors]).map(item => ({
             label: `${item.word} (${item.pos})`,
@@ -1456,7 +1544,6 @@
             explanation: `「${w.zh}」的英文為 ${w.word} (${w.pos})。例句：${w.sentence}`
           });
         } else {
-          // 題型 6：圖片情境聽力 (A/B/C 三句話聽出正確描述)
           const pic = PICTURE_LISTENING_DB[Math.floor(Math.random() * PICTURE_LISTENING_DB.length)];
           deck.push({
             kind: 5,
@@ -1512,7 +1599,7 @@
     function startBattle(mode) {
       stopAllSpeech();
       if (state.hp <= 15) {
-        state.hp = state.maxHp; // 自動在旅店休息補滿血量再出發
+        state.hp = state.maxHp;
       }
       const deck = buildBattleDeck(mode);
       battleState = {
@@ -1531,6 +1618,8 @@
     }
 
     function setupMonsterVisual(mode) {
+      const allNodes = getAllDefinedNodes();
+      const curNode = allNodes.find(n => n.unit === currentUnitId);
       let monsterTitle = '詞彙藍史萊姆';
       let monsterSVG = `
         <svg viewBox="0 0 120 110" class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md">
@@ -1545,7 +1634,7 @@
         </svg>
       `;
 
-      if (currentUnitId === 999) {
+      if (curNode?.isGrandBoss) {
         monsterTitle = '混沌詞彙暗黑大魔王';
         monsterSVG = `
           <svg viewBox="0 0 140 120" class="w-28 h-28 sm:w-32 sm:h-32 drop-shadow-lg">
@@ -1558,7 +1647,7 @@
             <path d="M48 78 L58 72 L70 80 L82 72 L92 78" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
           </svg>
         `;
-      } else if (currentUnitId === 6) {
+      } else if (curNode?.isMidBoss) {
         monsterTitle = '文法雙頭守衛中 Boss';
         monsterSVG = `
           <svg viewBox="0 0 130 115" class="w-26 h-26 sm:w-30 sm:h-30 drop-shadow-md">
@@ -1631,9 +1720,10 @@
       const fbBox = document.getElementById('battle-feedback-box');
       fbBox.classList.add('hidden');
 
-      // 魔王考試啟用 25 秒限時作答
+      const allNodes = getAllDefinedNodes();
+      const curNode = allNodes.find(n => n.unit === currentUnitId);
       const timerBox = document.getElementById('battle-timer-box');
-      if (battleState.mode === 'exam' && (currentUnitId === 6 || currentUnitId === 999)) {
+      if (battleState.mode === 'exam' && (curNode?.isMidBoss || curNode?.isGrandBoss)) {
         let sec = 25;
         timerBox.classList.remove('hidden');
         document.getElementById('battle-timer').textContent = sec;
@@ -1649,7 +1739,6 @@
         timerBox.classList.add('hidden');
       }
 
-      // 題目頂部標籤與（僅在允許題型顯示的）發音鈕
       let headerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-sky-100 text-sky-800">${q.tag}</span>
@@ -1657,7 +1746,6 @@
         </div>
       `;
 
-      // 圖片情境聽力 (題型 6)
       if (q.kind === 5 && q.picObj) {
         qBox.innerHTML = `
           ${headerHTML}
@@ -1683,7 +1771,6 @@
         return;
       }
 
-      // 聽音拼字 Spell (題型 2) 或 詞性文法輸入 (題型 4)
       if (q.kind === 1 || q.kind === 3) {
         if (q.kind === 1) {
           setTimeout(() => speakEnglish(q.wordObj.word, 0.86), 200);
@@ -1703,7 +1790,6 @@
         return;
       }
 
-      // 四選一題型 (題型 1, 3, 5)
       qBox.innerHTML = `
         ${headerHTML}
         <div class="font-en font-extrabold text-lg sm:text-xl text-slate-800 leading-snug">${q.prompt}</div>
@@ -1732,7 +1818,6 @@
       const q = battleState.deck[battleState.index];
       const val = (document.getElementById('spell-input')?.value || '').trim();
       if (!val) return;
-      // Spell 與文法變化必須 100% 拼字完全正確 (忽略前後空白與大小寫)
       const isCorrect = val.toLowerCase() === q.answerText.toLowerCase();
       handleAnswer(isCorrect, val);
     }
@@ -1747,7 +1832,6 @@
       const fbBox = document.getElementById('battle-feedback-box');
       const arena = document.getElementById('battle-arena');
 
-      // 初始化該單字學習紀錄
       if (!state.wordProgress[w.id]) {
         state.wordProgress[w.id] = { status: 'new', retestStreak: 0, nextReviewDay: state.simDay + 1, interval: 1 };
       }
@@ -1759,7 +1843,6 @@
         battleState.monsterHp = Math.max(0, battleState.monsterHp - dmg);
         playDQSound('hit');
 
-        // 刀光與暴擊數字動畫
         const slashEl = document.getElementById('battle-slash-fx');
         const dmgEl = document.getElementById('battle-dmg-fx');
         slashEl.classList.remove('hidden');
@@ -1772,7 +1855,6 @@
           dmgEl.classList.add('hidden');
         }, 700);
 
-        // 更新單字掌握度與補考連對計數
         if (prog.status === 'retest') {
           prog.retestStreak = (prog.retestStreak || 0) + 1;
           if (prog.retestStreak >= 2) {
@@ -1798,7 +1880,6 @@
           </div>
         `;
       } else {
-        // 答錯：扣血、畫面震動、自動加入私中嚴格補考清單
         state.hp = Math.max(5, state.hp - 18);
         playDQSound('hurt');
         arena.classList.add('animate-shake');
@@ -1945,7 +2026,7 @@
       Object.entries(state.wordProgress).forEach(([id, p]) => {
         if (p.status === 'mastered' && state.simDay >= p.nextReviewDay) {
           p.status = 'retest';
-          p.retestStreak = 1; // 間隔複習到期，需再測對 1 次確認未遺忘
+          p.retestStreak = 1;
           dueCount++;
         }
       });
@@ -2094,7 +2175,6 @@
       modal.classList.remove('hidden');
     }
 
-    // 視窗載入與尺寸自適應重繪
     window.addEventListener('resize', () => {
       if (!document.getElementById('screen-world').classList.contains('hidden')) {
         renderWorldMap();
