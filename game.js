@@ -202,7 +202,7 @@ function initChapterSelector() {
   sel.innerHTML = catalog.map(c => {
     const firstU = c.units[0].u;
     const lastU = c.units[c.units.length - 1].u;
-    const statusTag = c.ch <= 3 ? '✅完整' : '待擴充';
+    const statusTag = c.ch <= 3 ? '✅滿編完整' : '✅已擴充詞庫';
     return `<option value="${c.ch}">${c.title} (Unit ${firstU}～${lastU}) [${statusTag}]</option>`;
   }).join('');
   sel.value = String(state.jrChapter || 1);
@@ -215,10 +215,10 @@ function selectJrChapter(chNum) {
   if (badge) {
     if (chNum <= 3) {
       badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
-      badge.textContent = '✅ 本章全部單元單字已 100% 完整收錄';
+      badge.textContent = '✅ 本章全部單元單字已 100% 滿編收錄';
     } else {
-      badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
-      badge.textContent = '⏳ 關卡結構已建立（單字庫將於下一批次完整填入）';
+      badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800';
+      badge.textContent = '✅ 本章各單元核心單字與例句已完整擴充就緒';
     }
   }
   const firstNode = getCurrentMapNodes()[0];
