@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WORD QUEST 英語勇者傳說 | 復古日式 RPG 詞彙冒險</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 方案 B：清晰教科書標準體 (Plus Jakarta Sans + Poppins + Noto Sans TC) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-sky: #e0f2fe;
+      --bg-cream: #fffdf7;
+      --panel-white: #ffffff;
+      --panel-soft: #f0f9ff;
+      --border-wood: #d97706;
+      --border-slate: #cbd5e1;
+      --accent-gold: #f59e0b;
+      --accent-green: #10b981;
+      --accent-blue: #0284c7;
+      --accent-rose: #f43f5e;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 38%, #fef9c3 100%);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-title {
+      font-family: 'Poppins', 'Noto Sans TC', sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    .font-en {
+      font-family: 'Plus Jakarta Sans', 'Poppins', sans-serif;
+    }
+
+    /* 清爽童趣 RPG 對話框與面板 */
+    .dq-window {
+      background: #ffffff;
+      border: 3px solid #f59e0b;
+      border-radius: 1.25rem;
+      box-shadow: 0 8px 0 #fde68a, 0 12px 24px rgba(14, 116, 144, 0.12);
+      position: relative;
+    }
+
+    .dq-window-blue {
+      background: #f8fafc;
+      border: 3px solid #38bdf8;
+      border-radius: 1.25rem;
+      box-shadow: 0 6px 0 #bae6fd, 0 10px 20px rgba(2, 132, 199, 0.1);
+    }
+
+    .dq-btn {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+      font-weight: 800;
+      border: 2px solid rgba(15, 23, 42, 0.12);
+      border-radius: 0.9rem;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.15);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      cursor: pointer;
+    }
+    .dq-btn:hover {
+      filter: brightness(1.04);
+    }
+    .dq-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.15);
+    }
+
+    /* 動畫特效 */
+    @keyframes slimeBounce {
+      0%, 100% { transform: translateY(0) scale(1, 1); }
+      45% { transform: translateY(-10px) scale(0.95, 1.06); }
+      75% { transform: translateY(2px) scale(1.06, 0.94); }
+    }
+    .animate-monster {
+      animation: slimeBounce 2s infinite ease-in-out;
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-8px, 4px); }
+      40% { transform: translate(8px, -4px); }
+      60% { transform: translate(-6px, -3px); }
+      80% { transform: translate(6px, 3px); }
+    }
+    .animate-shake {
+      animation: screenShake 0.35s ease-in-out;
+    }
+
+    @keyframes slashFlash {
+      0% { opacity: 0; transform: scale(0.6) rotate(-15deg); }
+      40% { opacity: 1; transform: scale(1.15) rotate(0deg); }
+      100% { opacity: 0; transform: scale(1.3) rotate(8deg); }
+    }
+    .animate-slash {
+      animation: slashFlash 0.4s ease-out forwards;
+    }
+
+    @keyframes floatDmg {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      30% { opacity: 1; transform: translateY(-18px) scale(1.2); }
+      100% { opacity: 0; transform: translateY(-42px) scale(1); }
+    }
+    .animate-dmg {
+      animation: floatDmg 0.85s ease-out forwards;
+    }
+
+    /* 地圖畫布容器 */
+    #world-canvas {
+      image-rendering: pixelated;
+      touch-action: none;
+    }
+
+    /* 隱藏卷軸但保留滑動 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- 頂部勇者狀態列 (HUD) -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-amber-300 shadow-sm px-3 py-2">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- 品牌與勇者頭像 -->
+      <div class="flex items-center gap-2.5">
+        <div id="hud-hero-avatar" class="w-10 h-10 rounded-xl bg-sky-100 border-2 border-sky-400 flex items-center justify-center shadow-inner overflow-hidden"></div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-title font-extrabold text-sm sm:text-base text-amber-600">WORD QUEST</span>
+            <span id="hud-level" class="px-2 py-0.5 text-xs font-extrabold rounded-full bg-amber-100 text-amber-800 border border-amber-300">Lv.1 見習勇者</span>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5 text-xs font-bold text-slate-600">
+            <span class="text-rose-600">HP <span id="hud-hp">100</span>/<span id="hud-maxhp">100</span></span>
+            <span class="text-amber-600">💰 <span id="hud-gold">150</span> G</span>
+            <span class="text-emerald-600">📖 已掌握 <span id="hud-mastered">0</span> 詞</span>
+            <button onclick="openHeroAccountModal()" id="hud-sync-btn" class="px-2 py-0.5 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-300 text-[11px] font-extrabold transition">
+              ☁️ 訪客勇者（點擊登入同步）
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主功能切換導覽列 -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="switchScreen('world')" id="nav-world" class="dq-btn px-3 py-1.5 text-xs sm:text-sm bg-sky-500 text-white">🗺️ 冒險地圖</button>
+        <button onclick="switchScreen('dojo')" id="nav-dojo" class="dq-btn px-3 py-1.5 text-xs sm:text-sm bg-emerald-500 text-white">📘 心智圖道館</button>
+        <button onclick="startQuickListeningDemo()" id="nav-listen" class="dq-btn px-3 py-1.5 text-xs sm:text-sm bg-indigo-500 text-white">🖼️ 情境聽力</button>
+        <button onclick="switchScreen('tower')" id="nav-tower" class="dq-btn px-3 py-1.5 text-xs sm:text-sm bg-rose-500 text-white relative">
+          🏰 補考修練塔
+          <span id="hud-retest-badge" class="hidden -top-1.5 -right-1.5 absolute w-5 h-5 rounded-full bg-yellow-300 text-rose-900 text-[11px] font-black flex items-center justify-center border border-rose-600">1</span>
+        </button>
+        <button onclick="switchScreen('shop')" id="nav-shop" class="dq-btn px-3 py-1.5 text-xs sm:text-sm bg-amber-400 text-slate-900">⚔️ 武器防具店</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主遊戲畫面容器 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-4 flex flex-col gap-4">
+
+    <!-- ==================== 1. 像素世界大地圖畫面 ==================== -->
+    <section id="screen-world" class="flex flex-col gap-3">
+      <!-- 路線選擇切換器 -->
+      <div class="dq-window p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-extrabold text-slate-500 uppercase">冒險路線：</span>
+          <button onclick="selectRoute('jr')" id="route-btn-jr" class="dq-btn px-3 py-1 text-xs sm:text-sm bg-emerald-500 text-white">🌱 主線：國中 2,000 字</button>
+          <button onclick="selectRoute('sr')" id="route-btn-sr" class="dq-btn px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700">🐉 進階支線：高中 4,000 字</button>
+          <button onclick="selectRoute('final')" id="route-btn-final" class="dq-btn px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700">👑 6,000 詞條最終總考驗</button>
+        </div>
+        <div class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
+          💡 點擊地圖建築或用方向鍵移動勇者！
+        </div>
+      </div>
+
+      <!-- 16-bit 陽光草原像素大地圖畫布 -->
+      <div class="relative rounded-2xl overflow-hidden border-4 border-amber-400 shadow-lg bg-sky-300">
+        <canvas id="world-canvas" class="w-full h-[270px] sm:h-[330px] block"></canvas>
+
+        <!-- 左下角觸控虛擬十字鍵 (手機/平板友善) -->
+        <div class="absolute bottom-3 left-3 grid grid-cols-3 gap-1 w-28 h-28 opacity-90">
+          <div></div>
+          <button onpointerdown="moveHeroStep(0,-1)" class="dq-btn bg-white/90 text-slate-800 flex items-center justify-center text-base font-black">▲</button>
+          <div></div>
+          <button onpointerdown="moveHeroStep(-1,0)" class="dq-btn bg-white/90 text-slate-800 flex items-center justify-center text-base font-black">◀</button>
+          <div class="bg-amber-200/80 rounded-lg border border-amber-400 flex items-center justify-center text-[10px] font-bold text-amber-900">MOVE</div>
+          <button onpointerdown="moveHeroStep(1,0)" class="dq-btn bg-white/90 text-slate-800 flex items-center justify-center text-base font-black">▶</button>
+          <div></div>
+          <button onpointerdown="moveHeroStep(0,1)" class="dq-btn bg-white/90 text-slate-800 flex items-center justify-center text-base font-black">▼</button>
+          <div></div>
+        </div>
+
+        <!-- 右下角快捷入口 -->
+        <div class="absolute bottom-3 right-3 flex flex-col gap-2">
+          <button onclick="startQuickListeningDemo()" class="dq-btn px-3 py-2 bg-indigo-500 text-white text-xs sm:text-sm flex items-center gap-1.5">
+            <span>🖼️</span><span>圖片情境聽力</span>
+          </button>
+          <button onclick="openDojoForCurrentNode()" class="dq-btn px-3 py-2 bg-emerald-500 text-white text-xs sm:text-sm flex items-center gap-1.5">
+            <span>📘</span><span>進入當前關卡</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 當前踩踏地點資訊與關卡列表 -->
+      <div class="dq-window p-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-amber-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="node-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">Unit 1 小關卡</span>
+              <h2 id="node-title" class="font-title font-extrabold text-lg sm:text-xl text-slate-800">新手草原：人生階段 Life Stages</h2>
+            </div>
+            <p id="node-desc" class="text-xs sm:text-sm text-slate-600 mt-1">通過標準：小關卡考試正確率至少 90%，未通過不得開啟下一關！</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openDojoForCurrentNode()" class="dq-btn px-3.5 py-2 bg-sky-500 text-white text-xs sm:text-sm">📖 心智圖學習</button>
+            <button onclick="startBattle('practice')" class="dq-btn px-3.5 py-2 bg-emerald-500 text-white text-xs sm:text-sm">⚔️ 平常練習</button>
+            <button onclick="startBattle('exam')" class="dq-btn px-3.5 py-2 bg-amber-500 text-white text-xs sm:text-sm">🏆 關卡考試 (≥90%)</button>
+          </div>
+        </div>
+
+        <!-- 關卡節點快速選擇卡片 -->
+        <div id="stage-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mt-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 心智圖單字學習道館 ==================== -->
+    <section id="screen-dojo" class="hidden flex-col gap-3">
+      <div class="dq-window p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-amber-100">
+          <div>
+            <span class="text-xs font-extrabold text-emerald-600">《心智圖神奇記憶國中英單2000》×《大考中心 111 詞彙表》</span>
+            <h2 id="dojo-unit-title" class="font-title font-extrabold text-lg sm:text-xl text-slate-800 mt-0.5">Unit 1：人生階段 Life Stages</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="playUnitSequence()" id="btn-play-all" class="dq-btn px-3.5 py-2 bg-sky-500 text-white text-xs sm:text-sm">🔊 連續朗讀</button>
+            <button onclick="stopAllSpeech()" class="dq-btn px-3 py-2 bg-slate-200 text-slate-700 text-xs sm:text-sm">⏹ 停止朗讀</button>
+            <button onclick="startBattle('practice')" class="dq-btn px-3.5 py-2 bg-emerald-500 text-white text-xs sm:text-sm">⚔️ 開始練習戰鬥</button>
+          </div>
+        </div>
+
+        <!-- 心智圖核心概念聯想樹 -->
+        <div id="mindmap-visual" class="my-3 p-3.5 rounded-2xl bg-gradient-to-br from-sky-50 via-white to-emerald-50 border-2 border-sky-200"></div>
+
+        <!-- 單字卡片列表 -->
+        <div id="dojo-word-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 回合制戰鬥與嚴格考試競技場 ==================== -->
+    <section id="screen-battle" class="hidden flex-col gap-3">
+      <div id="battle-arena" class="dq-window p-4">
+        <!-- 戰鬥頂部資訊列 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-amber-100">
+          <div class="flex items-center gap-2">
+            <span id="battle-mode-tag" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">⚔️ 平常練習</span>
+            <span id="battle-progress-text" class="text-xs sm:text-sm font-extrabold text-slate-700">第 1 / 6 題</span>
+            <span id="battle-timer-box" class="hidden px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700">⏱️ <span id="battle-timer">25</span>s</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs sm:text-sm font-extrabold text-emerald-600">答對：<span id="battle-correct-count">0</span></span>
+            <button onclick="exitBattleConfirm()" class="dq-btn px-3 py-1 bg-slate-200 text-slate-700 text-xs">撤退回地圖</button>
+          </div>
+        </div>
+
+        <!-- 怪物舞台與勇者血量 -->
+        <div class="my-3 p-4 rounded-2xl bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 border-2 border-sky-300 relative overflow-hidden">
+          <div class="flex items-center justify-between gap-4">
+            <!-- 勇者狀態 -->
+            <div class="bg-white/90 backdrop-blur rounded-xl p-2.5 border-2 border-sky-400 min-w-[120px]">
+              <div class="text-xs font-extrabold text-sky-800">🛡️ 英語勇者</div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full mt-1 overflow-hidden">
+                <div id="battle-hero-hpbar" class="h-full bg-emerald-500 transition-all duration-300" style="width:100%"></div>
+              </div>
+              <div class="text-[11px] font-bold text-slate-600 mt-1">HP <span id="battle-hero-hp">100</span>/<span id="battle-hero-maxhp">100</span></div>
+            </div>
+
+            <!-- 怪物精靈與特效層（自然站立於戰場草地，無外框） -->
+            <div class="flex-1 flex flex-col items-center justify-center relative py-2">
+              <div id="monster-sprite-box" class="animate-monster"></div>
+              <div id="battle-slash-fx" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
+                <span class="text-5xl font-black text-amber-400 drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]">⚡SLASH!</span>
+              </div>
+              <div id="battle-dmg-fx" class="hidden absolute top-0 font-title font-black text-2xl text-rose-600 drop-shadow"></div>
+            </div>
+
+            <!-- 怪物狀態 -->
+            <div class="bg-white/90 backdrop-blur rounded-xl p-2.5 border-2 border-rose-300 min-w-[130px] text-right">
+              <div id="monster-name" class="text-xs font-extrabold text-rose-700">詞彙藍史萊姆</div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full mt-1 overflow-hidden">
+                <div id="battle-monster-hpbar" class="h-full bg-rose-500 transition-all duration-300" style="width:100%"></div>
+              </div>
+              <div class="text-[11px] font-bold text-slate-600 mt-1">HP <span id="battle-monster-hp">100</span>/<span id="battle-monster-maxhp">100</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 題目互動區 -->
+        <div id="battle-question-box" class="dq-window-blue p-4 sm:p-5"></div>
+
+        <!-- 即時訂正與解析回饋區 -->
+        <div id="battle-feedback-box" class="hidden mt-3 p-4 rounded-2xl border-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 私立中學嚴格補考與間隔複習修練塔 ==================== -->
+    <section id="screen-tower" class="hidden flex-col gap-3">
+      <div class="dq-window p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-amber-100">
+          <div>
+            <span class="text-xs font-extrabold text-rose-600">私立中學嚴格制度 × 艾賓浩斯遺忘曲線</span>
+            <h2 class="font-title font-extrabold text-lg sm:text-xl text-slate-800 mt-0.5">🏰 嚴格補考與間隔複習修練塔</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="simulateNextDay()" class="dq-btn px-3 py-2 bg-indigo-500 text-white text-xs sm:text-sm">⏩ 模擬推進 +1 天（測試間隔複習）</button>
+            <button onclick="startBattle('retest')" class="dq-btn px-3.5 py-2 bg-rose-500 text-white text-xs sm:text-sm">🔥 開始補考特訓</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <!-- 補考清單 -->
+          <div class="p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-200">
+            <h3 class="font-extrabold text-rose-800 text-sm sm:text-base flex items-center gap-1.5">
+              <span>⚠️</span><span>待補考錯題清單（需在不同回合連續答對 2 次）</span>
+            </h3>
+            <p class="text-xs text-rose-700 mt-1">錯題不能只看過答案就算結束！必須重新測試並連續答對 2 次才能解除補考封印。</p>
+            <div id="retest-list-container" class="mt-3 flex flex-col gap-2"></div>
+          </div>
+
+          <!-- 間隔複習排程 -->
+          <div class="p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-200">
+            <h3 class="font-extrabold text-sky-800 text-sm sm:text-base flex items-center gap-1.5">
+              <span>📅</span><span>間隔複習排程（第 <span id="tower-sim-day">1</span> 天）</span>
+            </h3>
+            <p class="text-xs text-sky-700 mt-1">已掌握單字將於 1 天 → 3 天 → 7 天 → 14 天後自動安排複習，避免考完就忘。</p>
+            <div id="srs-list-container" class="mt-3 flex flex-col gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 王國武器防具店 ==================== -->
+    <section id="screen-shop" class="hidden flex-col gap-3">
+      <div class="dq-window p-4">
+        <div class="flex items-center justify-between pb-3 border-b-2 border-amber-100">
+          <div>
+            <span class="text-xs font-extrabold text-amber-600">用考試贏得的金幣強化勇者裝備！</span>
+            <h2 class="font-title font-extrabold text-lg sm:text-xl text-slate-800 mt-0.5">⚔️ 王國武器防具與聖水商店</h2>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-full bg-amber-100 border-2 border-amber-400 font-extrabold text-amber-900 text-sm">
+            持有金幣：<span id="shop-gold">150</span> G
+          </div>
+        </div>
+        <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 通用訊息 / 結算彈窗 (取代 alert/confirm) -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="dq-window max-w-md w-full p-5 text-center">
+      <div id="modal-icon" class="text-4xl mb-2">🏆</div>
+      <h3 id="modal-title" class="font-title font-extrabold text-xl text-slate-800">標題</h3>
+      <div id="modal-body" class="text-sm text-slate-600 mt-2 leading-relaxed">內容</div>
+      <div id="modal-actions" class="mt-5 flex justify-center gap-3"></div>
+    </div>
+  </div>
+
+  <!-- 勇者雲端存檔登入視窗 (勇者代號 + 4位數 PIN 碼) -->
+  <div id="account-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="dq-window max-w-md w-full p-5">
+      <div class="flex items-center justify-between pb-2.5 border-b-2 border-amber-100">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">☁️</span>
+          <h3 class="font-title font-extrabold text-lg text-slate-800">勇者雲端冒險紀錄同步</h3>
+        </div>
+        <button onclick="closeHeroAccountModal()" class="text-slate-400 hover:text-slate-700 font-black text-lg px-2">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-600 mt-2.5 leading-relaxed">
+        輸入自訂的<b>勇者代號</b>與 <b>4 位數 PIN 碼</b>，即可在電腦、安卓手機與安卓平板之間即時同步金幣、裝備、通關星數與補考進度！
+      </p>
+
+      <div id="cloud-status-banner" class="mt-2.5 p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-800">
+        狀態：正在連線至雲端冒險公會...
+      </div>
+
+      <form onsubmit="event.preventDefault(); loginWithHeroCode();" class="mt-3 flex flex-col gap-3">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">勇者代號（英文或數字，例如 Leo2026）</label>
+          <input id="input-hero-id" type="text" maxlength="20" placeholder="例如：Leo2026"
+                 class="font-en w-full px-3.5 py-2.5 rounded-xl border-2 border-sky-300 focus:outline-none focus:border-amber-500 text-sm font-bold text-slate-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">4 位數秘密 PIN 碼</label>
+          <input id="input-hero-pin" type="password" inputmode="numeric" maxlength="4" placeholder="例如：1234"
+                 class="font-en w-full px-3.5 py-2.5 rounded-xl border-2 border-sky-300 focus:outline-none focus:border-amber-500 text-sm font-bold text-slate-900 tracking-widest" />
+        </div>
+
+        <details class="mt-1 bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-xs">
+          <summary class="font-extrabold text-slate-700 cursor-pointer">⚙️ 部署到 GitHub Pages 時貼上自己的設定（選填）</summary>
+          <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+            若您將此網頁部署到自己的 GitHub Pages，請將雲端專案的 <code class="bg-slate-200 px-1 rounded">firebaseConfig</code> JSON 貼在下方，或直接修改程式碼中的 <code class="bg-slate-200 px-1 rounded">CUSTOM_FIREBASE_CONFIG</code>：
+          </p>
+          <textarea id="input-custom-config" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'
+                    class="font-en w-full mt-1.5 p-2 rounded-lg border border-slate-300 text-[11px] bg-white text-slate-800"></textarea>
+        </details>
+
+        <div class="flex items-center justify-end gap-2 mt-2">
+          <button type="button" onclick="closeHeroAccountModal()" class="dq-btn px-4 py-2 bg-slate-200 text-slate-700 text-xs sm:text-sm">稍後再說</button>
+          <button type="submit" class="dq-btn px-5 py-2 bg-emerald-500 text-white text-xs sm:text-sm">☁️ 登入並同步進度</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // 若部署到自己的 GitHub Pages，可直接把您的雲端設定物件貼在這裡取代 null
+    const CUSTOM_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDpypHLOcz61HuImgu6-lr7vZ9h2lMAS6U",
+  authDomain: "word-dqr.firebaseapp.com",
+  projectId: "word-dqr",
+  storageBucket: "word-dqr.firebasestorage.app",
+  messagingSenderId: "601495374646",
+  appId: "1:601495374646:web:c374c91e1ba3db54a5c197"
+};
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'word-quest-rpg';
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let fbUser = null;
+    let activeHeroProfileId = null;
+    let activeHeroPin = null;
+    let unsubscribeCloudSync = null;
+    let isApplyingRemoteSnapshot = false;
+
+    function resolveFirebaseConfig() {
+      if (CUSTOM_FIREBASE_CONFIG) return CUSTOM_FIREBASE_CONFIG;
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try { return JSON.parse(__firebase_config); } catch (e) {}
+      }
+      const rawInput = document.getElementById('input-custom-config')?.value?.trim();
+      if (rawInput) {
+        try { return JSON.parse(rawInput); } catch (e) {}
+      }
+      return null;
+    }
+
+    async function initCloudEngine() {
+      const cfg = resolveFirebaseConfig();
+      const statusBanner = document.getElementById('cloud-status-banner');
+      if (!cfg) {
+        if (statusBanner) {
+          statusBanner.className = 'mt-2.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800';
+          statusBanner.textContent = '狀態：尚未偵測到外部設定（預覽模式可先單機遊玩，部署 GitHub Pages 時貼上設定即可啟用雲端同步）。';
+        }
+        return false;
+      }
+
+      try {
+        if (!fbApp) {
+          fbApp = initializeApp(cfg);
+          fbAuth = getAuth(fbApp);
+          fbDb = getFirestore(fbApp);
+        }
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(fbAuth, __initial_auth_token);
+        } else if (!fbAuth.currentUser) {
+          await signInAnonymously(fbAuth);
+        }
+
+        fbUser = fbAuth.currentUser;
+        onAuthStateChanged(fbAuth, (user) => {
+          fbUser = user;
+        });
+
+        if (statusBanner) {
+          statusBanner.className = 'mt-2.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800';
+          statusBanner.textContent = '✅ 已成功連線至雲端冒險公會！輸入勇者代號即可同步進度。';
+        }
+        return true;
+      } catch (err) {
+        console.error('Cloud init error:', err);
+        if (statusBanner) {
+          statusBanner.className = 'mt-2.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800';
+          statusBanner.textContent = `❌ 雲端連線失敗：${err.message}`;
+        }
+        return false;
+      }
+    }
+
+    window.syncStateToCloud = async function () {
+      if (!fbDb || !fbUser || !activeHeroProfileId || isApplyingRemoteSnapshot) return;
+      try {
+        const docRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'word_quest_heroes', activeHeroProfileId);
+        const payload = {
+          heroId: activeHeroProfileId,
+          pin: activeHeroPin,
+          updatedAt: Date.now(),
+          saveData: JSON.stringify(window.getGameState())
+        };
+        await setDoc(docRef, payload, { merge: true });
+      } catch (err) {
+        console.error('Save cloud error:', err);
+      }
+    };
+
+    window.loginWithHeroCode = async function () {
+      const rawId = (document.getElementById('input-hero-id')?.value || '').trim().toLowerCase();
+      const rawPin = (document.getElementById('input-hero-pin')?.value || '').trim();
+
+      if (!/^[a-z0-9_-]{3,20}$/.test(rawId)) {
+        window.showModal('⚠️ 勇者代號格式不符', '請輸入 3～20 碼英文字母或數字（例如 <b class="font-en">leo2026</b>）。');
+        return;
+      }
+      if (!/^\d{4}$/.test(rawPin)) {
+        window.showModal('⚠️ PIN 碼格式不符', '請輸入 <b>4 位數字</b> 作為秘密 PIN 碼（例如 <b>1234</b>）。');
+        return;
+      }
+
+      const ready = await initCloudEngine();
+      if (!ready || !fbUser) {
+        window.showModal('☁️ 尚未設定雲端金鑰', '請在下方展開「部署到 GitHub Pages 時貼上自己的設定」填入您的專案設定 JSON，即可開始跨裝置同步！');
+        return;
+      }
+
+      try {
+        const docRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'word_quest_heroes', rawId);
+        const snap = await getDoc(docRef);
+
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.pin && data.pin !== rawPin) {
+            window.showModal('🔒 PIN 碼錯誤', `勇者「<b class="font-en">${rawId}</b>」已存在，但輸入的 4 位數 PIN 碼不正確，請重新確認！`);
+            return;
+          }
+          if (data.saveData) {
+            isApplyingRemoteSnapshot = true;
+            window.applyLoadedGameState(JSON.parse(data.saveData));
+            isApplyingRemoteSnapshot = false;
+          }
+        } else {
+          await setDoc(docRef, {
+            heroId: rawId,
+            pin: rawPin,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+            saveData: JSON.stringify(window.getGameState())
+          });
+        }
+
+        activeHeroProfileId = rawId;
+        activeHeroPin = rawPin;
+
+        if (unsubscribeCloudSync) unsubscribeCloudSync();
+        unsubscribeCloudSync = onSnapshot(docRef, (liveSnap) => {
+          if (!liveSnap.exists()) return;
+          const liveData = liveSnap.data();
+          if (liveData.saveData) {
+            isApplyingRemoteSnapshot = true;
+            window.applyLoadedGameState(JSON.parse(liveData.saveData));
+            isApplyingRemoteSnapshot = false;
+          }
+        }, (err) => {
+          console.error('Realtime sync error:', err);
+        });
+
+        const syncBtn = document.getElementById('hud-sync-btn');
+        if (syncBtn) {
+          syncBtn.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-400 text-[11px] font-extrabold transition';
+          syncBtn.textContent = `☁️ 勇者 ${rawId}（已同步）`;
+        }
+        window.closeHeroAccountModal();
+        window.showModal('🎉 雲端冒險同步成功！', `歡迎回來，勇者 <b class="font-en text-sky-700">${rawId}</b>！<br>之後您的金幣、裝備、通關進度與補考紀錄都會自動儲存至雲端，換手機或平板登入同一組代號與 PIN 碼即可接續冒險！`);
+      } catch (err) {
+        console.error('Hero login error:', err);
+        window.showModal('❌ 同步發生錯誤', `無法讀取雲端冒險紀錄：${err.message}`);
+      }
+    };
+
+    window.addEventListener('load', () => {
+      initCloudEngine();
+    });
+  </script>
+
+  <script>
+    // =========================================================================
+    // 1. 完整詞彙資料庫（對齊《心智圖神奇記憶國中英單2000》與《大考中心111詞彙表》）
+    // =========================================================================
+    const VOCAB_DB = [
+      // Unit 1: 人生階段 Life Stages
+      { id: 1, route: 'jr', unit: 1, mindmapGroup: '童年與成長', word: 'baby', pos: 'n.', ipa: '/ˈbebi/', zh: '嬰兒', sentence: 'The baby is so tiny that Annie is afraid to hold it.', zhSentence: '這嬰兒這麼小，安妮都不敢去抱。', cloze: 'The _____ is sleeping quietly in its cradle.', clozeZh: '這名嬰兒正安靜地睡在搖籃裡。', grammarType: '複數形變化', grammarPrompt: '名詞複數形（字尾子音+y 去 y 加 ies）：', grammarAnswer: 'babies' },
+      { id: 2, route: 'jr', unit: 1, mindmapGroup: '童年與成長', word: 'child', pos: 'n.', ipa: '/tʃaɪld/', zh: '孩童；小孩', sentence: 'Mathew is the only child in his family.', zhSentence: '馬修是他家裡唯一的孩子。', cloze: 'Every _____ needs love and care from parents.', clozeZh: '每個孩童都需要父母的關愛與照顧。', grammarType: '不規則複數', grammarPrompt: '名詞不規則複數形（複數的孩童們）：', grammarAnswer: 'children' },
+      { id: 3, route: 'jr', unit: 1, mindmapGroup: '童年與成長', word: 'teenager', pos: 'n.', ipa: '/ˈtinˌedʒɚ/', zh: '青少年', sentence: 'Many teenagers like to play computer games.', zhSentence: '很多青少年喜歡玩電腦遊戲。', cloze: 'As a _____, she started learning how to manage her own time.', clozeZh: '身為一名青少年，她開始學習如何管理自己的時間。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾直接加 s）：', grammarAnswer: 'teenagers' },
+      { id: 4, route: 'jr', unit: 1, mindmapGroup: '成年與性別', word: 'adult', pos: 'n.', ipa: '/əˈdʌlt/', zh: '成年人', sentence: 'Susan plans to be a writer when she is an adult.', zhSentence: '蘇珊長大成人後，打算成為一名作家。', cloze: 'Kittens grow up to become _____ cats.', clozeZh: '幼貓會長大成為成年的貓。', grammarType: '反義詞辨識', grammarPrompt: '與「孩童」相對的名詞（成年人）：', grammarAnswer: 'adult' },
+      { id: 5, route: 'jr', unit: 1, mindmapGroup: '成年與性別', word: 'youth', pos: 'n.', ipa: '/juθ/', zh: '青春時期；青年', sentence: 'I spent much of my youth reading comic books.', zhSentence: '年少時代，我花很多時間看漫畫書。', cloze: 'He traveled around the world during his _____.', clozeZh: '他在青春時期環遊了世界。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（年輕有朝氣的，字尾加 -ful）：', grammarAnswer: 'youthful' },
+
+      // Unit 2: 王國 A Kingdom
+      { id: 6, route: 'jr', unit: 2, mindmapGroup: '王室與城堡', word: 'kingdom', pos: 'n.', ipa: '/ˈkɪŋdəm/', zh: '王國', sentence: 'This is the biggest castle in the kingdom.', zhSentence: '這是王國中最大的城堡。', cloze: 'The brave knight protected the entire _____ from dragons.', clozeZh: '勇敢的騎士保護整個王國免受惡龍侵害。', grammarType: '字根構成', grammarPrompt: '由「國王」加上 -dom 構成的「王國」：', grammarAnswer: 'kingdom' },
+      { id: 7, route: 'jr', unit: 2, mindmapGroup: '王室與城堡', word: 'castle', pos: 'n.', ipa: '/ˈkæsəl/', zh: '城堡', sentence: 'The king and queen live in a grand stone castle.', zhSentence: '國王與皇后住在宏偉的石造城堡裡。', cloze: 'Tourists visited the ancient _____ on top of the hill.', clozeZh: '遊客們造訪了山頂上的古老城堡。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（直接加 s）：', grammarAnswer: 'castles' },
+      { id: 8, route: 'jr', unit: 2, mindmapGroup: '王室與城堡', word: 'queen', pos: 'n.', ipa: '/kwin/', zh: '皇后；女王', sentence: 'The queen has great power in this country.', zhSentence: '在這個國家裡，皇后擁有很大的權力。', cloze: '_____ Elizabeth II ruled the United Kingdom for seventy years.', clozeZh: '伊莉莎白二世女王統治英國長達七十年。', grammarType: '對應詞彙', grammarPrompt: '與「國王 (king)」相對應的女性頭銜：', grammarAnswer: 'queen' },
+      { id: 9, route: 'jr', unit: 2, mindmapGroup: '王室與城堡', word: 'prince', pos: 'n.', ipa: '/prɪns/', zh: '王子', sentence: 'After the old king dies, the prince will become the new king.', zhSentence: '老國王駕崩後，王子將成為新國王。', cloze: 'The young _____ rode a white horse into the forest.', clozeZh: '年輕的王子騎著白馬走進森林。', grammarType: '陰性名詞變化', grammarPrompt: '對應的女性名詞（公主，字尾加 -ess）：', grammarAnswer: 'princess' },
+      { id: 10, route: 'jr', unit: 2, mindmapGroup: '人民與神祇', word: 'servant', pos: 'n.', ipa: '/ˈsɝvənt/', zh: '僕人', sentence: 'The servants must obey their master, Henry.', zhSentence: '這些僕人必須服從他們的主人，亨利。', cloze: 'A loyal _____ serves his master with respect.', clozeZh: '忠誠的僕人恭敬地服侍他的主人。', grammarType: '詞根動詞', grammarPrompt: '動詞原形（服務；服侍）：', grammarAnswer: 'serve' },
+
+      // Unit 3: 稱呼 Forms of Address
+      { id: 11, route: 'jr', unit: 3, mindmapGroup: '禮貌稱謂', word: 'gentleman', pos: 'n.', ipa: '/ˈdʒɛntəlmən/', zh: '紳士', sentence: 'Thank you for helping me. You are a true gentleman.', zhSentence: '謝謝您幫助我。您是位真正的紳士。', cloze: 'The polite _____ held the door open for the elderly lady.', clozeZh: '那位有禮貌的紳士為年長的女士扶著門。', grammarType: '不規則複數', grammarPrompt: '名詞不規則複數形（把 man 改為 men）：', grammarAnswer: 'gentlemen' },
+      { id: 12, route: 'jr', unit: 3, mindmapGroup: '禮貌稱謂', word: 'lady', pos: 'n.', ipa: '/ˈledi/', zh: '女士；小姐', sentence: 'The lady at the desk will help you.', zhSentence: '櫃檯的小姐會協助您。', cloze: 'A kind _____ showed the lost child the way to the station.', clozeZh: '一位親切的女士為迷路的孩子指了去車站的路。', grammarType: '複數形變化', grammarPrompt: '名詞複數形（子音+y 去 y 加 ies）：', grammarAnswer: 'ladies' },
+      { id: 13, route: 'jr', unit: 3, mindmapGroup: '婚姻與姓名', word: 'married', pos: 'adj.', ipa: '/ˈmærɪd/', zh: '結婚的；已婚的', sentence: 'Angela is a married woman.', zhSentence: '安琪拉是已婚的女子。', cloze: 'They got _____ in a small church last spring.', clozeZh: '他們去年春天在一座小教堂結婚了。', grammarType: '動詞原形', grammarPrompt: '動詞原形（結婚）：', grammarAnswer: 'marry' },
+      { id: 14, route: 'jr', unit: 3, mindmapGroup: '婚姻與姓名', word: 'title', pos: 'n.', ipa: '/ˈtaɪtəl/', zh: '稱謂；頭銜；標題', sentence: 'What title should I use for you, Professor or Doctor?', zhSentence: '我該用什麼頭銜稱呼您，是教授還是博士？', cloze: 'Please write the _____ of your report at the top of the page.', clozeZh: '請在頁面頂端寫上你報告的標題。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（直接加 s）：', grammarAnswer: 'titles' },
+
+      // Unit 4: 藝術家與表演者 Artists and Performers
+      { id: 15, route: 'jr', unit: 4, mindmapGroup: '視覺藝術', word: 'artist', pos: 'n.', ipa: '/ˈɑrtɪst/', zh: '藝術家', sentence: 'An artist creates art.', zhSentence: '藝術家創造藝術作品。', cloze: 'The talented _____ painted a colorful portrait of the city.', clozeZh: '這位才華洋溢的藝術家畫了一幅色彩繽紛的城市肖像。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（有藝術氣息的，字尾加 -ic）：', grammarAnswer: 'artistic' },
+      { id: 16, route: 'jr', unit: 4, mindmapGroup: '視覺藝術', word: 'create', pos: 'v.', ipa: '/kriˈet/', zh: '創造；創作', sentence: 'You can create art with paper and a pen.', zhSentence: '你可以用紙筆創作藝術。', cloze: 'The designer wants to _____ a brand-new logo for the team.', clozeZh: '設計師想為團隊創作一個全新的標誌。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（創造力，去 e 加 -ivity）：', grammarAnswer: 'creativity' },
+      { id: 17, route: 'jr', unit: 4, mindmapGroup: '舞台表演', word: 'actress', pos: 'n.', ipa: '/ˈæktrɪs/', zh: '女演員', sentence: 'She is my favorite actress. I love her movies.', zhSentence: '她是我最喜歡的女演員，我喜愛她的電影。', cloze: 'The young _____ won an award for her role in the drama.', clozeZh: '這位年輕女演員因在戲劇中的角色贏得了獎項。', grammarType: '陽性對應詞', grammarPrompt: '對應的男性名詞（男演員）：', grammarAnswer: 'actor' },
+      { id: 18, route: 'jr', unit: 4, mindmapGroup: '舞台表演', word: 'musician', pos: 'n.', ipa: '/mjuˈzɪʃən/', zh: '音樂家', sentence: 'That musician is selling her CDs.', zhSentence: '那位音樂家在販售自己的 CD。', cloze: 'Every _____ in the orchestra practiced hard for the concert.', clozeZh: '管弦樂團裡的每位音樂家都為音樂會努力練習。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（音樂的，字尾加 -al）：', grammarAnswer: 'musical' },
+
+      // Unit 5: 職稱 Job Titles
+      { id: 19, route: 'jr', unit: 5, mindmapGroup: '軍隊與政府', word: 'soldier', pos: 'n.', ipa: '/ˈsoldʒɚ/', zh: '士兵', sentence: 'The soldier is driving the tank in the war.', zhSentence: '士兵在戰爭中駕駛坦克。', cloze: 'Each _____ carried a heavy backpack during the march.', clozeZh: '行軍期間每位士兵都背著沉重的背包。', grammarType: '名詞複數形', grammarPrompt: '名詞複數形（字尾加 s）：', grammarAnswer: 'soldiers' },
+      { id: 20, route: 'jr', unit: 5, mindmapGroup: '公司與治安', word: 'secretary', pos: 'n.', ipa: '/ˈsɛkrəˌtɛri/', zh: '秘書', sentence: 'The secretary will take notes at the meeting.', zhSentence: '秘書會在會議中做筆記。', cloze: 'The manager asked his _____ to schedule a meeting for Friday.', clozeZh: '經理請他的秘書安排週五的會議。', grammarType: '複數形變化', grammarPrompt: '名詞複數形（去 y 加 ies）：', grammarAnswer: 'secretaries' },
+      { id: 21, route: 'jr', unit: 5, mindmapGroup: '公司與治安', word: 'thief', pos: 'n.', ipa: '/θif/', zh: '小偷；竊賊', sentence: 'Police officers catch thieves.', zhSentence: '警察抓小偷。', cloze: 'The _____ tried to steal a diamond necklace from the museum.', clozeZh: '那名小偷企圖從博物館偷走一條鑽石項鍊。', grammarType: '不規則複數', grammarPrompt: '名詞不規則複數形（去 f 改 ves）：', grammarAnswer: 'thieves' },
+
+      // Unit 6: 專家 Professionals
+      { id: 22, route: 'jr', unit: 6, mindmapGroup: '工程與維修', word: 'engineer', pos: 'n.', ipa: '/ˌɛndʒəˈnɪr/', zh: '工程師', sentence: 'An engineer designs machines.', zhSentence: '工程師設計機器。', cloze: 'The software _____ fixed the bug in the mobile app.', clozeZh: '軟體工程師修復了手機應用程式中的錯誤。', grammarType: '衍生學科名詞', grammarPrompt: '衍生名詞（工程學，字尾加 -ing）：', grammarAnswer: 'engineering' },
+      { id: 23, route: 'jr', unit: 6, mindmapGroup: '工程與維修', word: 'mechanic', pos: 'n.', ipa: '/məˈkænɪk/', zh: '技師；機修工', sentence: 'I need a mechanic to repair my car.', zhSentence: '我需要技師維修我的車子。', cloze: 'The _____ checked the engine and fixed the broken brake.', clozeZh: '技師檢查了引擎並修好了故障的煞車。', grammarType: '衍生形容詞', grammarPrompt: '衍生形容詞（機械的，字尾加 -al）：', grammarAnswer: 'mechanical' },
+      { id: 24, route: 'jr', unit: 6, mindmapGroup: '法律與醫療', word: 'lawyer', pos: 'n.', ipa: '/ˈlɔjɚ/', zh: '律師', sentence: 'She is studying law because she wants to be a lawyer.', zhSentence: '她學習法律是因為想當律師。', cloze: 'The _____ spoke clearly to defend his client in court.', clozeZh: '律師在法庭上清楚地發言為委託人辯護。', grammarType: '詞根名詞', grammarPrompt: '詞根名詞（法律）：', grammarAnswer: 'law' },
+      { id: 25, route: 'jr', unit: 6, mindmapGroup: '科學發明', word: 'invent', pos: 'v.', ipa: '/ɪnˈvɛnt/', zh: '發明', sentence: 'Scientists are trying to invent new forms of energy.', zhSentence: '科學家嘗試發明新型的能源。', cloze: 'Thomas Edison helped _____ many useful electric devices.', clozeZh: '湯瑪斯·愛迪生協助發明了許多實用的電器裝置。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（發明物，字尾加 -ion）：', grammarAnswer: 'invention' },
+
+      // 高中進階支線 (Unit 101: Level 3~6 精選詞彙)
+      { id: 26, route: 'sr', unit: 101, mindmapGroup: '學術與成就', word: 'achieve', pos: 'v.', ipa: '/əˈtʃiv/', zh: '達成；實現', sentence: 'With hard work, you can achieve your goals.', zhSentence: '透過努力，你可以達成你的目標。', cloze: 'She studied every night to _____ her dream of entering medical school.', clozeZh: '她每晚努力讀書以實現進入醫學院的夢想。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（成就，字尾加 -ment）：', grammarAnswer: 'achievement' },
+      { id: 27, route: 'sr', unit: 101, mindmapGroup: '學術與成就', word: 'accurate', pos: 'adj.', ipa: '/ˈækjərət/', zh: '準確的；精確的', sentence: 'Make sure your spelling is completely accurate.', zhSentence: '請確保你的拼字完全準確。', cloze: 'Weather forecasts are becoming more _____ with modern satellites.', clozeZh: '藉由現代衛星，天氣預報變得更加準確。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（準確度，去 te 加 -cy）：', grammarAnswer: 'accuracy' },
+      { id: 28, route: 'sr', unit: 101, mindmapGroup: '社會與環境', word: 'sustainable', pos: 'adj.', ipa: '/səˈstenəbəl/', zh: '永續的；可持續的', sentence: 'Solar power is a clean and sustainable source of energy.', zhSentence: '太陽能是一種乾淨且永續的能源。', cloze: 'Cities are building more bike lanes for _____ transportation.', clozeZh: '各城市正興建更多單車道以發展永續交通。', grammarType: '動詞原形', grammarPrompt: '動詞原形（維持；支撐）：', grammarAnswer: 'sustain' },
+      { id: 29, route: 'sr', unit: 101, mindmapGroup: '科技與趨勢', word: 'innovative', pos: 'adj.', ipa: '/ˈɪnəˌvetɪv/', zh: '創新的', sentence: 'The young team came up with an innovative solution.', zhSentence: '這個年輕團隊提出了一個創新的解決方案。', cloze: 'Her _____ design won first prize at the science fair.', clozeZh: '她的創新設計在科學展覽會上贏得了首獎。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（創新，去 ve 加 -tion）：', grammarAnswer: 'innovation' },
+      { id: 30, route: 'sr', unit: 101, mindmapGroup: '思辨與毅力', word: 'persevere', pos: 'v.', ipa: '/ˌpɝsəˈvɪr/', zh: '堅持不懈；毅力', sentence: 'If you persevere, you will overcome every obstacle.', zhSentence: '只要你堅持不懈，就能克服每一個障礙。', cloze: 'Athletes must _____ through tough training to win gold medals.', clozeZh: '運動員必須在艱苦訓練中堅持不懈才能贏得金牌。', grammarType: '衍生名詞', grammarPrompt: '衍生名詞（毅力，去 e 加 -ance）：', grammarAnswer: 'perseverance' }
+    ];
+
+    // =========================================================================
+    // 2. 清新可愛繪本風 (640x360, irasutoya 風格) 情境聽力題庫
+    // =========================================================================
+    const PICTURE_LISTENING_DB = [
+      {
+        id: 'cafe',
+        title: '情境聽力 1：咖啡廳點餐',
+        sentences: [
+          'A barista is handing a cup of hot coffee to a smiling girl across the wooden counter.',
+          'Two customers are sitting outside the cafe and reading newspapers in the rain.',
+          'A baker is putting a large birthday cake into a cardboard box.'
+        ],
+        answerIndex: 0,
+        explanation: '畫面中店員正隔著木製櫃檯將一杯熱咖啡遞給微笑的女孩，故選 (A)。'
+      },
+      {
+        id: 'park',
+        title: '情境聽力 2：公園騎腳踏車',
+        sentences: [
+          'A boy is walking his dog beside a crowded swimming pool.',
+          'A cheerful teenager is riding a bicycle along a sunny path in the park.',
+          'Several children are flying kites on top of a snowy mountain.'
+        ],
+        answerIndex: 1,
+        explanation: '畫面中一位開朗的少年正沿著公園小徑騎腳踏車，故選 (B)。'
+      },
+      {
+        id: 'station',
+        title: '情境聽力 3：車站月台候車',
+        sentences: [
+          'A passenger with a suitcase is checking her wristwatch as a train approaches the platform.',
+          'A taxi driver is loading heavy boxes into the trunk of a yellow car.',
+          'An airplane is taking off from the runway above the ocean.'
+        ],
+        answerIndex: 0,
+        explanation: '畫面中旅客手拉行李箱並抬手看手錶，遠方電車正駛進月台，故選 (A)。'
+      }
+    ];
+
+    // 繪製 640x360 清新柔和繪本插畫 (いらすとや風格：淺棕柔和描邊、暖色粉彩、動作與表情一目了然)
+    function getSituationalIllustrationHTML(sceneId) {
+      if (sceneId === 'cafe') {
+        return `
+        <svg viewBox="0 0 640 360" class="w-full max-w-[640px] h-auto rounded-2xl border-4 border-amber-300 shadow-md mx-auto block bg-[#fffaf0]">
+          <!-- 柔和暖黃背景牆 -->
+          <rect width="640" height="360" fill="#fff9eb" />
+          <rect x="0" y="245" width="640" height="115" fill="#f5e6c8" />
+
+          <!-- 明亮大窗與窗外綠樹 -->
+          <rect x="405" y="34" width="195" height="175" rx="12" fill="#e0f2fe" stroke="#8c6d53" stroke-width="3" />
+          <circle cx="465" cy="130" r="42" fill="#a7f3d0" />
+          <circle cx="535" cy="118" r="48" fill="#6ee7b7" />
+          <line x1="502" y1="34" x2="502" y2="209" stroke="#8c6d53" stroke-width="3" />
+          <line x1="405" y1="122" x2="600" y2="122" stroke="#8c6d53" stroke-width="2.5" />
+
+          <!-- 左側菜單黑板 -->
+          <rect x="30" y="36" width="90" height="110" rx="8" fill="#4d7c6f" stroke="#8c6d53" stroke-width="3.5" />
+          <path d="M46 58 H102 M46 76 H90 M46 94 H98 M46 112 H82" stroke="#fef3c7" stroke-width="3" stroke-linecap="round" />
+
+          <!-- 玻璃點心櫃（可頌麵包） -->
+          <rect x="275" y="168" width="95" height="72" rx="10" fill="#e0f2fe" fill-opacity="0.65" stroke="#8c6d53" stroke-width="2.5" />
+          <line x1="275" y1="204" x2="370" y2="204" stroke="#8c6d53" stroke-width="2" />
+          <ellipse cx="304" cy="194" rx="15" ry="8" fill="#f59e0b" stroke="#78350f" stroke-width="1.8" />
+          <ellipse cx="342" cy="194" rx="15" ry="8" fill="#d97706" stroke="#78350f" stroke-width="1.8" />
+          <ellipse cx="304" cy="230" rx="14" ry="7" fill="#fbbf24" stroke="#78350f" stroke-width="1.8" />
+          <ellipse cx="342" cy="230" rx="14" ry="7" fill="#f59e0b" stroke="#78350f" stroke-width="1.8" />
+
+          <!-- 左側店員（柔和圓潤線條、微笑表情） -->
+          <g stroke="#6b4f3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M138 240 C138 192 155 174 185 174 C212 174 226 192 228 240 Z" fill="#ffffff" />
+            <path d="M156 186 L208 186 L214 240 L150 240 Z" fill="#a87c56" />
+            <circle cx="183" cy="134" r="30" fill="#ffe4c4" />
+            <path d="M153 130 C153 102 178 94 202 102 C214 108 214 124 210 132 C198 118 172 118 153 130 Z" fill="#5c4033" />
+            <!-- 圓點豆豆眼與腮紅微笑 -->
+            <circle cx="195" cy="132" r="3" fill="#4a3525" stroke="none" />
+            <circle cx="201" cy="140" r="5.5" fill="#fda4af" opacity="0.65" stroke="none" />
+            <path d="M186 146 Q194 154 202 146" fill="none" stroke-width="2.2" />
+            <!-- 雙手遞出咖啡杯 -->
+            <path d="M206 190 Q238 206 270 206" fill="none" stroke="#ffffff" stroke-width="15" />
+            <path d="M206 190 Q238 206 270 206" fill="none" stroke="#6b4f3a" stroke-width="2.2" />
+            <circle cx="274" cy="206" r="7" fill="#ffe4c4" />
+          </g>
+
+          <!-- 木頭吧台 -->
+          <rect x="20" y="240" width="385" height="16" rx="6" fill="#f3d5b5" stroke="#6b4f3a" stroke-width="2.5" />
+          <rect x="28" y="256" width="369" height="104" fill="#d49a6a" stroke="#6b4f3a" stroke-width="2.5" />
+
+          <!-- 白色咖啡杯與盤子、熱氣 -->
+          <g stroke="#6b4f3a" stroke-width="2">
+            <ellipse cx="290" cy="212" rx="19" ry="5" fill="#ffffff" />
+            <path d="M278 193 H302 L299 210 H281 Z" fill="#ffffff" />
+            <path d="M302 197 C308 197 308 206 301 206" fill="none" />
+            <path d="M285 185 Q282 177 287 170 M295 185 Q298 177 293 170" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+          </g>
+
+          <!-- 右側女顧客（馬尾、微笑接咖啡） -->
+          <g stroke="#6b4f3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M478 122 C498 118 506 140 494 160 C484 154 480 140 478 122 Z" fill="#6b442a" />
+            <circle cx="452" cy="138" r="28" fill="#ffe4c4" />
+            <path d="M424 134 C426 106 452 98 474 110 C482 118 482 132 478 138 C464 122 446 120 424 134 Z" fill="#6b442a" />
+            <circle cx="439" cy="136" r="3" fill="#4a3525" stroke="none" />
+            <circle cx="433" cy="144" r="5.5" fill="#fda4af" opacity="0.7" stroke="none" />
+            <path d="M433 149 Q441 157 449 149" fill="none" stroke-width="2.2" />
+            <!-- 粉彩連帽上衣與牛仔褲 -->
+            <path d="M424 176 C424 176 474 176 480 200 L484 282 L422 282 Z" fill="#bae6fd" />
+            <path d="M428 282 H478 V358 H456 V314 H450 V358 H428 Z" fill="#60a5fa" />
+            <!-- 伸手接咖啡杯 -->
+            <path d="M432 198 Q370 212 310 210" fill="none" stroke="#bae6fd" stroke-width="14" />
+            <path d="M432 198 Q370 212 310 210" fill="none" stroke="#6b4f3a" stroke-width="2.2" />
+            <circle cx="306" cy="210" r="6.5" fill="#ffe4c4" />
+          </g>
+        </svg>`;
+      }
+
+      if (sceneId === 'park') {
+        return `
+        <svg viewBox="0 0 640 360" class="w-full max-w-[640px] h-auto rounded-2xl border-4 border-emerald-300 shadow-md mx-auto block bg-[#e0f2fe]">
+          <rect width="640" height="225" fill="#bae6fd" />
+          <!-- 蓬鬆白雲 -->
+          <g fill="#ffffff">
+            <circle cx="115" cy="64" r="24" /><circle cx="144" cy="58" r="30" /><circle cx="174" cy="66" r="22" />
+            <circle cx="495" cy="56" r="22" /><circle cx="524" cy="50" r="28" /><circle cx="552" cy="60" r="20" />
+          </g>
+
+          <!-- 公園草地與圓潤大樹 -->
+          <path d="M0 200 Q320 175 640 195 V360 H0 Z" fill="#86efac" />
+          <g stroke="#4d7c5b" stroke-width="2.2">
+            <rect x="72" y="175" width="16" height="45" fill="#a87c56" />
+            <circle cx="80" cy="145" r="44" fill="#4ade80" />
+            <rect x="552" y="170" width="16" height="48" fill="#a87c56" />
+            <circle cx="560" cy="140" r="46" fill="#34d399" />
+          </g>
+
+          <!-- 公園步道 -->
+          <path d="M0 320 Q260 275 640 265 V325 Q260 340 0 360 Z" fill="#fef3c7" stroke="#d6c7a9" stroke-width="2" />
+
+          <!-- 騎腳踏車的開朗少年 -->
+          <g stroke="#5c4033" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="248" cy="285" r="36" fill="#ffffff" fill-opacity="0.4" stroke="#475569" stroke-width="5" />
+            <circle cx="386" cy="285" r="36" fill="#ffffff" fill-opacity="0.4" stroke="#475569" stroke-width="5" />
+            <path d="M248 285 L296 234 L356 234 L312 285 Z" fill="none" stroke="#0ea5e9" stroke-width="5" />
+            <path d="M356 234 L386 285 M356 234 L352 212 H370" fill="none" stroke="#475569" stroke-width="4" />
+
+            <!-- 少年身體與雙腿 -->
+            <path d="M294 214 L314 252 L308 285" fill="none" stroke="#3b82f6" stroke-width="13" />
+            <path d="M290 162 C308 162 322 180 318 214 L284 214 Z" fill="#fde047" />
+            <path d="M312 178 L354 212" fill="none" stroke="#ffe4c4" stroke-width="10" />
+            <path d="M312 178 L354 212" fill="none" stroke="#5c4033" stroke-width="2.2" />
+
+            <!-- 圓潤臉龐與開心笑容 -->
+            <circle cx="308" cy="134" r="26" fill="#ffe4c4" />
+            <path d="M282 130 C284 104 308 98 328 110 C334 116 334 128 330 132 C318 118 300 118 282 130 Z" fill="#4a3525" />
+            <circle cx="320" cy="132" r="3" fill="#291d15" stroke="none" />
+            <circle cx="325" cy="140" r="5" fill="#fda4af" opacity="0.7" stroke="none" />
+            <path d="M312 145 Q320 153 328 145" fill="none" stroke-width="2.2" />
+          </g>
+        </svg>`;
+      }
+
+      // Scene 3: Train Station Platform
+      return `
+      <svg viewBox="0 0 640 360" class="w-full max-w-[640px] h-auto rounded-2xl border-4 border-sky-300 shadow-md mx-auto block bg-[#e0f2fe]">
+        <rect width="640" height="220" fill="#bae6fd" />
+        <path d="M0 190 Q150 165 320 190 T640 180 V220 H0 Z" fill="#86efac" />
+
+        <!-- 鐵軌 -->
+        <polygon points="0,220 350,220 230,360 0,360" fill="#cbd5e1" />
+        <line x1="85" y1="220" x2="15" y2="360" stroke="#64748b" stroke-width="4" />
+        <line x1="185" y1="220" x2="135" y2="360" stroke="#64748b" stroke-width="4" />
+
+        <!-- 可愛圓角進站列車 -->
+        <g stroke="#475569" stroke-width="2.5">
+          <rect x="210" y="138" width="102" height="86" rx="16" fill="#ffffff" />
+          <rect x="210" y="182" width="102" height="18" fill="#38bdf8" />
+          <rect x="224" y="150" width="32" height="24" rx="5" fill="#e0f2fe" />
+          <rect x="266" y="150" width="32" height="24" rx="5" fill="#e0f2fe" />
+          <circle cx="232" cy="210" r="6" fill="#fde047" />
+          <circle cx="290" cy="210" r="6" fill="#fde047" />
+        </g>
+
+        <!-- 月台與黃色安全線 -->
+        <polygon points="340,220 640,220 640,360 225,360" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5" />
+        <polygon points="355,220 374,220 268,360 246,360" fill="#facc15" />
+
+        <!-- 旅客看手錶＋拉行李箱 -->
+        <g stroke="#5c4033" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="468" y="242" width="44" height="64" rx="8" fill="#64748b" />
+          <line x1="470" y1="242" x2="452" y2="204" stroke="#334155" stroke-width="3.5" />
+          <circle cx="476" cy="310" r="5.5" fill="#1e293b" />
+          <circle cx="504" cy="310" r="5.5" fill="#1e293b" />
+
+          <path d="M418 245 V308 M442 245 V308" stroke="#3b82f6" stroke-width="11" />
+          <path d="M408 164 C408 152 448 152 452 168 L456 248 L404 248 Z" fill="#fcd34d" />
+          <!-- 抬手看手錶 -->
+          <path d="M412 174 L382 166 L402 154" fill="none" stroke="#fcd34d" stroke-width="10" />
+          <rect x="396" y="149" width="10" height="7" rx="2" fill="#1e293b" />
+
+          <circle cx="428" cy="130" r="24" fill="#ffe4c4" />
+          <path d="M404 126 C406 102 430 96 448 108 C456 116 456 144 450 156 C442 132 430 118 404 126 Z" fill="#5c4033" />
+          <circle cx="416" cy="130" r="3" fill="#291d15" stroke="none" />
+          <circle cx="412" cy="138" r="5" fill="#fda4af" opacity="0.65" stroke="none" />
+          <path d="M412 143 Q418 148 424 143" fill="none" stroke-width="2" />
+        </g>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 3. 勇者狀態、商店與 8-bit 音效 / 北美英語語音引擎
+    // =========================================================================
+    const SHOP_ITEMS = [
+      { id: 'sword_iron', name: '青銅單字劍', type: 'weapon', power: 10, price: 80, icon: '🗡️', desc: '攻擊力 +10，輕鬆斬開基礎拼字護盾。' },
+      { id: 'sword_steel', name: '白銀文法聖劍', type: 'weapon', power: 25, price: 220, icon: '⚔️', desc: '攻擊力 +25，對中 Boss 造成強力暴擊！' },
+      { id: 'shield_oak', name: '橡木記憶盾', type: 'armor', hpBonus: 30, price: 90, icon: '🛡️', desc: '最大 HP +30，答錯時大幅減少生命損耗。' },
+      { id: 'armor_knight', name: '皇家騎士鎧甲', type: 'armor', hpBonus: 70, price: 250, icon: '🦺', desc: '最大 HP +70，挑戰大魔王必備防具。' },
+      { id: 'potion_heal', name: '賢者生命聖水', type: 'consumable', heal: 60, price: 40, icon: '🧪', desc: '立即恢復 60 點 HP。' }
+    ];
+
+    const DEFAULT_STATE = {
+      route: 'jr',
+      heroX: 2,
+      heroY: 3,
+      level: 1,
+      exp: 0,
+      gold: 150,
+      hp: 100,
+      maxHp: 100,
+      atk: 20,
+      equippedWeapon: null,
+      equippedArmor: null,
+      ownedItems: [],
+      simDay: 1,
+      clearedUnits: [],
+      // 單字掌握與私中嚴格補考紀錄: { [wordId]: { status: 'new'|'retest'|'mastered', retestStreak: 0, nextReviewDay: 2, interval: 1 } }
+      wordProgress: {
+        21: { status: 'retest', retestStreak: 0, nextReviewDay: 1, interval: 1 } // 預置經典錯題 thief
+      }
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let currentUnitId = 1;
+    let battleState = null;
+    let speechTimer = null;
+    let battleTimerInterval = null;
+
+    // 8-bit 復古 RPG 音效 (Web Audio API)
+    function playDQSound(type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+
+        if (type === 'step') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.start(now); osc.stop(now + 0.05);
+        } else if (type === 'hit') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now); osc.stop(now + 0.18);
+        } else if (type === 'hurt') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.linearRampToValueAtTime(95, now + 0.25);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now); osc.stop(now + 0.26);
+        } else if (type === 'coin') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(987, now);
+          osc.frequency.setValueAtTime(1318, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now); osc.stop(now + 0.25);
+        } else if (type === 'fanfare') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'square';
+            o.connect(g); g.connect(ctx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.1);
+            g.gain.setValueAtTime(0.09, now + idx * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.25);
+            o.start(now + idx * 0.1);
+            o.stop(now + idx * 0.1 + 0.25);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // 語音中斷安全鎖：防止切換畫面或開始測驗時背景還在唸單字
+    function stopAllSpeech() {
+      if (speechTimer) {
+        clearTimeout(speechTimer);
+        speechTimer = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    // 模擬《英單2000.mp3》北美英語口音與節奏朗讀
+    function speakEnglish(text, rate = 0.92, onEnd = null) {
+      stopAllSpeech();
+      if (!('speechSynthesis' in window)) {
+        if (onEnd) onEnd();
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = rate;
+      utter.pitch = 1.02;
+      const voices = window.speechSynthesis.getVoices();
+      const usVoice = voices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Natural')))
+                   || voices.find(v => v.lang.startsWith('en-US'));
+      if (usVoice) utter.voice = usVoice;
+      if (onEnd) utter.onend = onEnd;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakWordLikeMP3(wordObj, indexNum = null) {
+      stopAllSpeech();
+      const prefix = indexNum ? `${indexNum}. ` : '';
+      speakEnglish(`${prefix}${wordObj.word}`, 0.88, () => {
+        speechTimer = setTimeout(() => {
+          speakEnglish(wordObj.sentence, 0.92);
+        }, 420);
+      });
+    }
+
+    // =========================================================================
+    // 4. 像素大地圖系統 (支援點擊直達、虛擬十字鍵、寶箱與建築觸發)
+    // =========================================================================
+    const MAP_NODES = {
+      jr: [
+        { unit: 1, x: 2, y: 3, title: 'Unit 1：人生階段 Life Stages', badge: '小關卡 1', color: '#10b981', icon: '🏡' },
+        { unit: 2, x: 4, y: 2, title: 'Unit 2：王國 A Kingdom', badge: '小關卡 2', color: '#0ea5e9', icon: '🏰' },
+        { unit: 3, x: 6, y: 3, title: 'Unit 3：稱呼 Forms of Address', badge: '小關卡 3', color: '#f59e0b', icon: '🎩' },
+        { unit: 4, x: 8, y: 2, title: 'Unit 4：藝術與表演 Artists', badge: '小關卡 4', color: '#ec4899', icon: '🎨' },
+        { unit: 5, x: 10, y: 3, title: 'Unit 5：職稱 Job Titles', badge: '小關卡 5', color: '#6366f1', icon: '👮' },
+        { unit: 6, x: 12, y: 2, title: 'Unit 6：專家 + 中 Boss 試煉', badge: '中 Boss 關', color: '#e11d48', icon: '👹', isMidBoss: true }
+      ],
+      sr: [
+        { unit: 101, x: 6, y: 2, title: '天空龍之島：高中 4,000 字精選 (Lv.3~6)', badge: '進階支線', color: '#8b5cf6', icon: '🐉' }
+      ],
+      final: [
+        { unit: 999, x: 7, y: 2, title: '暗黑大魔王城：6,000 詞條最終總考驗', badge: '最終大魔王 (≥95%)', color: '#be123c', icon: '👑', isGrandBoss: true }
+      ]
+    };
+
+    let mapChests = [
+      { x: 3, y: 4, opened: false, gold: 50 },
+      { x: 9, y: 4, opened: false, gold: 80 }
+    ];
+
+    function renderWorldMap() {
+      const canvas = document.getElementById('world-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width || 640;
+      canvas.height = rect.height || 300;
+      const ctx = canvas.getContext('2d');
+      const cols = 14, rows = 6;
+      const cw = canvas.width / cols;
+      const ch = canvas.height / rows;
+
+      // 晴朗藍天與翠綠草地格子
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (r === 0) {
+            ctx.fillStyle = '#7dd3fc';
+          } else if (r === 5 && (c < 3 || c > 10)) {
+            ctx.fillStyle = '#38bdf8'; // 海岸邊緣
+          } else {
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#86efac' : '#6ee7b7';
+          }
+          ctx.fillRect(c * cw, r * ch, cw + 1, ch + 1);
+        }
+      }
+
+      // 雲朵裝飾
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.beginPath(); ctx.arc(cw * 2.5, ch * 0.5, 16, 0, Math.PI * 2); ctx.arc(cw * 2.9, ch * 0.45, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cw * 10.5, ch * 0.55, 15, 0, Math.PI * 2); ctx.arc(cw * 11, ch * 0.5, 19, 0, Math.PI * 2); ctx.fill();
+
+      // 連接道路
+      const nodes = MAP_NODES[state.route];
+      if (nodes.length > 1) {
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = Math.max(8, cw * 0.25);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        nodes.forEach((n, idx) => {
+          const px = (n.x + 0.5) * cw;
+          const py = (n.y + 0.5) * ch;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+
+      // 繪製寶箱
+      mapChests.forEach(chest => {
+        const px = (chest.x + 0.5) * cw;
+        const py = (chest.y + 0.5) * ch;
+        ctx.font = `${Math.floor(Math.min(cw, ch) * 0.55)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(chest.opened ? '📭' : '🧰', px, py);
+      });
+
+      // 繪製關卡節點建築
+      nodes.forEach(n => {
+        const px = (n.x + 0.5) * cw;
+        const py = (n.y + 0.5) * ch;
+        const cleared = state.clearedUnits.includes(n.unit);
+        ctx.fillStyle = cleared ? '#fef08a' : '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px, py, Math.min(cw, ch) * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = cleared ? '#eab308' : n.color;
+        ctx.stroke();
+
+        ctx.font = `${Math.floor(Math.min(cw, ch) * 0.52)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(n.icon, px, py - 2);
+
+        // 標籤
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 11px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
+        ctx.fillText(cleared ? `★U${n.unit === 999 ? 'BOSS' : n.unit}` : `U${n.unit === 999 ? 'BOSS' : n.unit}`, px, py + Math.min(cw, ch) * 0.46);
+      });
+
+      // 繪製勇者小人
+      const hx = (state.heroX + 0.5) * cw;
+      const hy = (state.heroY + 0.5) * ch;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
+      ctx.beginPath(); ctx.ellipse(hx, hy + 14, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.font = `${Math.floor(Math.min(cw, ch) * 0.65)}px sans-serif`;
+      ctx.fillText('🧙‍♂️', hx, hy - 2);
+    }
+
+    function moveHeroStep(dx, dy) {
+      stopAllSpeech();
+      const nx = Math.max(0, Math.min(13, state.heroX + dx));
+      const ny = Math.max(1, Math.min(4, state.heroY + dy));
+      state.heroX = nx;
+      state.heroY = ny;
+      playDQSound('step');
+
+      // 檢查是否踩到寶箱
+      mapChests.forEach(chest => {
+        if (!chest.opened && chest.x === nx && chest.y === ny) {
+          chest.opened = true;
+          state.gold += chest.gold;
+          playDQSound('coin');
+          updateHUD();
+          saveGameProgress();
+          showModal('🧰 發現路邊寶箱！', `勇者打開寶箱，獲得了 <b class="text-amber-600">${chest.gold} G</b> 金幣！`);
+        }
+      });
+
+      // 檢查是否踩到關卡節點
+      const nodes = MAP_NODES[state.route];
+      const hitNode = nodes.find(n => n.x === nx && n.y === ny);
+      if (hitNode) {
+        selectNode(hitNode.unit);
+      }
+      renderWorldMap();
+    }
+
+    // 點擊畫布直接移動勇者至該格
+    document.getElementById('world-canvas').addEventListener('pointerdown', (e) => {
+      const rect = e.target.getBoundingClientRect();
+      const col = Math.floor(((e.clientX - rect.left) / rect.width) * 14);
+      const row = Math.floor(((e.clientY - rect.top) / rect.height) * 6);
+      state.heroX = Math.max(0, Math.min(13, col));
+      state.heroY = Math.max(1, Math.min(4, row));
+      playDQSound('step');
+      const nodes = MAP_NODES[state.route];
+      const hitNode = nodes.find(n => n.x === state.heroX && n.y === state.heroY);
+      if (hitNode) selectNode(hitNode.unit);
+      mapChests.forEach(chest => {
+        if (!chest.opened && chest.x === state.heroX && chest.y === state.heroY) {
+          chest.opened = true;
+          state.gold += chest.gold;
+          playDQSound('coin');
+          updateHUD();
+          saveGameProgress();
+          showModal('🧰 發現路邊寶箱！', `勇者打開寶箱，獲得了 <b class="text-amber-600">${chest.gold} G</b> 金幣！`);
+        }
+      });
+      renderWorldMap();
+    });
+
+    // 鍵盤方向鍵支援
+    window.addEventListener('keydown', (e) => {
+      if (document.getElementById('screen-world').classList.contains('hidden')) return;
+      if (e.key === 'ArrowUp') { e.preventDefault(); moveHeroStep(0, -1); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); moveHeroStep(0, 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); moveHeroStep(-1, 0); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); moveHeroStep(1, 0); }
+    });
+
+    function selectRoute(routeKey) {
+      stopAllSpeech();
+      state.route = routeKey;
+      ['jr', 'sr', 'final'].forEach(r => {
+        const btn = document.getElementById(`route-btn-${r}`);
+        if (r === routeKey) {
+          btn.className = 'dq-btn px-3 py-1 text-xs sm:text-sm bg-emerald-500 text-white';
+        } else {
+          btn.className = 'dq-btn px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700';
+        }
+      });
+      const firstNode = MAP_NODES[routeKey][0];
+      state.heroX = firstNode.x;
+      state.heroY = firstNode.y;
+      selectNode(firstNode.unit);
+      renderStageCards();
+      renderWorldMap();
+    }
+
+    function selectNode(unitId) {
+      currentUnitId = unitId;
+      const allNodes = [...MAP_NODES.jr, ...MAP_NODES.sr, ...MAP_NODES.final];
+      const node = allNodes.find(n => n.unit === unitId) || allNodes[0];
+      document.getElementById('node-badge').textContent = node.badge;
+      document.getElementById('node-title').textContent = `${node.icon} ${node.title}`;
+      if (node.isGrandBoss) {
+        document.getElementById('node-desc').textContent = '最終綜合大魔王：混合 6,000 詞條六大題型與限時作答，通過門檻 ≥ 95%！';
+      } else if (node.isMidBoss) {
+        document.getElementById('node-desc').textContent = '中 Boss 試煉：混合 Unit 1~6 全部單字與六大題型，通過門檻 ≥ 90%！';
+      } else {
+        document.getElementById('node-desc').textContent = '私立中學嚴格制度：本單元考試正確率須達 90% 以上才算通關，錯題自動送入補考塔。';
+      }
+      renderStageCards();
+    }
+
+    function renderStageCards() {
+      const grid = document.getElementById('stage-cards-grid');
+      const nodes = MAP_NODES[state.route];
+      grid.innerHTML = nodes.map(n => {
+        const cleared = state.clearedUnits.includes(n.unit);
+        const active = currentUnitId === n.unit;
+        return `
+          <div onclick="state.heroX=${n.x};state.heroY=${n.y};selectNode(${n.unit});renderWorldMap();"
+               class="p-3 rounded-xl border-2 cursor-pointer transition ${active ? 'bg-amber-50 border-amber-400 shadow-sm' : 'bg-slate-50 border-slate-200 hover:border-sky-300'}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${cleared ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'}">
+                ${cleared ? '✅ 已通關' : n.badge}
+              </span>
+              <span class="text-lg">${n.icon}</span>
+            </div>
+            <div class="font-bold text-sm text-slate-800 mt-1.5">${n.title}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. 心智圖單字學習道館
+    // =========================================================================
+    function getWordsForUnit(unitId) {
+      if (unitId === 999) return [...VOCAB_DB];
+      if (unitId === 6) return VOCAB_DB.filter(w => w.route === 'jr'); // 中 Boss 混合 Unit 1~6
+      return VOCAB_DB.filter(w => w.unit === unitId);
+    }
+
+    function openDojoForCurrentNode() {
+      stopAllSpeech();
+      switchScreen('dojo');
+      const words = getWordsForUnit(currentUnitId);
+      const allNodes = [...MAP_NODES.jr, ...MAP_NODES.sr, ...MAP_NODES.final];
+      const node = allNodes.find(n => n.unit === currentUnitId);
+      document.getElementById('dojo-unit-title').textContent = node ? `${node.icon} ${node.title}` : '單字心智圖學習';
+
+      // 心智圖概念分組視覺化
+      const groups = {};
+      words.forEach(w => {
+        if (!groups[w.mindmapGroup]) groups[w.mindmapGroup] = [];
+        groups[w.mindmapGroup].push(w);
+      });
+
+      const mmContainer = document.getElementById('mindmap-visual');
+      mmContainer.innerHTML = `
+        <div class="text-center mb-2">
+          <span class="inline-block px-4 py-1.5 rounded-full bg-amber-400 text-slate-900 font-extrabold text-xs sm:text-sm shadow-xs">
+            🧠 核心主題心智圖：${node ? node.title : ''}
+          </span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          ${Object.entries(groups).map(([gName, gWords]) => `
+            <div class="bg-white rounded-xl p-2.5 border-2 border-emerald-200 shadow-2xs">
+              <div class="text-xs font-extrabold text-emerald-700 mb-1.5">🌿 分支概念：${gName}</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${gWords.map(w => `
+                  <button onclick="speakWordLikeMP3(VOCAB_DB.find(x=>x.id===${w.id}))"
+                          class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-bold text-slate-800">
+                    <span class="font-en text-sky-700">${w.word}</span> ${w.zh} 🔊
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      // 詳細單字學習卡
+      const listEl = document.getElementById('dojo-word-list');
+      listEl.innerHTML = words.map((w, idx) => {
+        const prog = state.wordProgress[w.id];
+        const badge = prog?.status === 'mastered'
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">已掌握</span>'
+          : (prog?.status === 'retest'
+            ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">補考中</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">新單字</span>');
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-baseline gap-2">
+                  <span class="text-xs font-black text-slate-400">#${idx + 1}</span>
+                  <span class="font-en font-extrabold text-xl text-sky-700">${w.word}</span>
+                  <span class="text-xs font-bold text-slate-500">${w.pos} ${w.ipa}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${badge}
+                  <button onclick="speakWordLikeMP3(VOCAB_DB.find(x=>x.id===${w.id}), ${idx + 1})"
+                          class="dq-btn px-2.5 py-1 bg-sky-500 text-white text-xs">🔊 發音</button>
+                </div>
+              </div>
+              <div class="text-sm font-extrabold text-amber-700 mt-1">${w.zh}</div>
+              <div class="mt-2 p-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm">
+                <div class="font-en font-semibold text-slate-800">${w.sentence}</div>
+                <div class="text-slate-500 mt-0.5">${w.zhSentence}</div>
+              </div>
+            </div>
+            <div class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-100">
+              ✨ 延伸變化（${w.grammarType}）：${w.grammarPrompt} <span class="underline">${w.grammarAnswer}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function playUnitSequence() {
+      stopAllSpeech();
+      const words = getWordsForUnit(currentUnitId);
+      let idx = 0;
+      function next() {
+        if (idx >= words.length) return;
+        const w = words[idx];
+        const num = idx + 1;
+        idx++;
+        speakEnglish(`${num}. ${w.word}`, 0.88, () => {
+          speechTimer = setTimeout(() => {
+            speakEnglish(w.sentence, 0.92, () => {
+              speechTimer = setTimeout(next, 600);
+            });
+          }, 400);
+        });
+      }
+      next();
+    }
+
+    // =========================================================================
+    // 6. 六大戰鬥與嚴格考試系統 (全單字池隨機洗牌出題 + 嚴格防洩題)
+    // =========================================================================
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 挑選相同詞性且不重複中文的干擾選項
+    function pickDistractors(targetWord, count = 3) {
+      let candidates = VOCAB_DB.filter(w => w.id !== targetWord.id && w.pos === targetWord.pos && w.zh !== targetWord.zh);
+      if (candidates.length < count) {
+        const extra = VOCAB_DB.filter(w => w.id !== targetWord.id && w.zh !== targetWord.zh && !candidates.includes(w));
+        candidates = candidates.concat(extra);
+      }
+      return shuffle(candidates).slice(0, count);
+    }
+
+    function buildBattleDeck(mode) {
+      let pool = [];
+      if (mode === 'retest') {
+        const retestIds = Object.keys(state.wordProgress).filter(id => state.wordProgress[id].status === 'retest').map(Number);
+        pool = VOCAB_DB.filter(w => retestIds.includes(w.id));
+        if (pool.length === 0) pool = getWordsForUnit(currentUnitId);
+      } else {
+        pool = getWordsForUnit(currentUnitId);
+      }
+
+      // 每次測驗（打怪）前將整個單字池徹底隨機洗牌，確保範圍內每個單字都有均等機會被出題
+      const shuffledPool = shuffle(pool);
+      const isBoss = currentUnitId === 6 || currentUnitId === 999;
+      const count = mode === 'practice'
+        ? Math.min(6, shuffledPool.length)
+        : (isBoss ? Math.min(10, shuffledPool.length + 2) : Math.min(8, shuffledPool.length));
+
+      const deck = [];
+      // 隨機排列六大題型順序 (0:四選一, 1:聽音拼字Spell, 2:情境克漏字, 3:詞性文法變化, 4:中翻英綜合應用, 5:圖片情境聽力)
+      const qKinds = shuffle([0, 1, 2, 3, 4, 5]);
+
+      for (let i = 0; i < count; i++) {
+        const w = shuffledPool[i % shuffledPool.length];
+        const qKind = qKinds[i % 6];
+
+        if (qKind === 0) {
+          // 題型 1：四選一單字戰鬥 (英翻中)
+          const distractors = pickDistractors(w, 3);
+          const options = shuffle([w, ...distractors]).map(item => ({
+            label: `${item.zh} (${item.pos})`,
+            isCorrect: item.id === w.id
+          }));
+          deck.push({
+            kind: 0,
+            tag: '① 四選一單字戰鬥（英翻中）',
+            wordObj: w,
+            allowPreAudio: true,
+            prompt: `請選出英文單字「${w.word}」的正確中文解釋：`,
+            subPrompt: `音標：${w.ipa} ｜ 詞性：${w.pos}`,
+            options,
+            explanation: `${w.word} (${w.pos}) 意為「${w.zh}」。例句：${w.sentence}（${w.zhSentence}）`
+          });
+        } else if (qKind === 1) {
+          // 題型 2：聽音拼字 Spell (純聽音輸入，畫面不顯示中文與詞性答案提示)
+          deck.push({
+            kind: 1,
+            tag: '② 聽音拼字咒文 Spell（100% 精準拼寫）',
+            wordObj: w,
+            allowPreAudio: true,
+            prompt: `請仔細聆聽英文發音，並輸入正確的單字拼法：`,
+            subPrompt: `點擊右上角「聆聽單字發音」可重複播放（須完全拼對）`,
+            answerText: w.word,
+            explanation: `正確拼法為「${w.word}」(${w.zh})。例句：${w.sentence}`
+          });
+        } else if (qKind === 2) {
+          // 題型 3：情境克漏字 (僅顯示英文上下文，不顯示中文翻譯與發音以防直接看中文猜字)
+          const distractors = pickDistractors(w, 3);
+          const options = shuffle([w, ...distractors]).map(item => ({
+            label: item.word,
+            isCorrect: item.id === w.id
+          }));
+          deck.push({
+            kind: 2,
+            tag: '③ 情境克漏字（閱讀英文上下文選字）',
+            wordObj: w,
+            allowPreAudio: false,
+            prompt: w.cloze,
+            subPrompt: `請根據英文句子前後文語意，選出最適合填入空格的單字：`,
+            options,
+            explanation: `空格應填入「${w.word}」(${w.zh})。句意：${w.clozeZh}`
+          });
+        } else if (qKind === 3) {
+          // 題型 4：詞性與文法變化 (作答前不顯示原字拼法提示，防止直接抄寫)
+          deck.push({
+            kind: 3,
+            tag: `④ 詞性與文法破盾戰（${w.grammarType}）`,
+            wordObj: w,
+            allowPreAudio: false,
+            prompt: w.grammarPrompt,
+            subPrompt: `詞義線索：${w.zh}（請依文法規則輸入完整變化後的英文單字）`,
+            answerText: w.grammarAnswer,
+            explanation: `文法變化正解為「${w.grammarAnswer}」（原字：${w.word}，${w.zh}）。`
+          });
+        } else if (qKind === 4) {
+          // 題型 5：中翻英詞彙辨識 (作答前不顯示例句與發音)
+          const distractors = pickDistractors(w, 3);
+          const options = shuffle([w, ...distractors]).map(item => ({
+            label: `${item.word} (${item.pos})`,
+            isCorrect: item.id === w.id
+          }));
+          deck.push({
+            kind: 4,
+            tag: '⑤ 詞義精準辨識（中翻英）',
+            wordObj: w,
+            allowPreAudio: false,
+            prompt: `請選出符合中文「${w.zh}」(${w.pos}) 的英文單字：`,
+            subPrompt: `從下方四個選項中選出正確拼法：`,
+            options,
+            explanation: `「${w.zh}」的英文為 ${w.word} (${w.pos})。例句：${w.sentence}`
+          });
+        } else {
+          // 題型 6：圖片情境聽力 (A/B/C 三句話聽出正確描述)
+          const pic = PICTURE_LISTENING_DB[Math.floor(Math.random() * PICTURE_LISTENING_DB.length)];
+          deck.push({
+            kind: 5,
+            tag: '⑥ 圖片情境聽力',
+            wordObj: w,
+            allowPreAudio: false,
+            picObj: pic,
+            prompt: '請觀察下方情境插畫，點擊播放 (A)、(B)、(C) 三句英文，選出最符合圖片內容的一句：',
+            options: pic.sentences.map((s, idx) => ({
+              label: `選項 (${['A', 'B', 'C'][idx]})`,
+              hiddenSentence: s,
+              isCorrect: idx === pic.answerIndex
+            })),
+            explanation: `${pic.explanation}<br><span class="font-en text-xs text-slate-600">正解句：${pic.sentences[pic.answerIndex]}</span>`
+          });
+        }
+      }
+      return deck;
+    }
+
+    function startQuickListeningDemo() {
+      stopAllSpeech();
+      switchScreen('battle');
+      const pic = shuffle(PICTURE_LISTENING_DB)[0];
+      const w = VOCAB_DB[0];
+      battleState = {
+        mode: 'listening_demo',
+        deck: [{
+          kind: 5,
+          tag: '⑥ 圖片情境聽力特訓',
+          wordObj: w,
+          allowPreAudio: false,
+          picObj: pic,
+          prompt: '請觀察下方情境插畫，分別點擊聆聽 (A)、(B)、(C) 三句英語描述，選出正確答案：',
+          options: pic.sentences.map((s, idx) => ({
+            label: `選擇 (${['A', 'B', 'C'][idx]})`,
+            hiddenSentence: s,
+            isCorrect: idx === pic.answerIndex
+          })),
+          explanation: `${pic.explanation}<br><span class="font-en text-xs text-slate-600">正解句：${pic.sentences[pic.answerIndex]}</span>`
+        }],
+        index: 0,
+        correct: 0,
+        answered: false,
+        monsterHp: 60,
+        monsterMaxHp: 60
+      };
+      setupMonsterVisual('listening_demo');
+      updateBattleHUD();
+      renderBattleRound();
+    }
+
+    function startBattle(mode) {
+      stopAllSpeech();
+      if (state.hp <= 15) {
+        state.hp = state.maxHp; // 自動在旅店休息補滿血量再出發
+      }
+      const deck = buildBattleDeck(mode);
+      battleState = {
+        mode,
+        deck,
+        index: 0,
+        correct: 0,
+        answered: false,
+        monsterHp: deck.length * 25,
+        monsterMaxHp: deck.length * 25
+      };
+      switchScreen('battle');
+      setupMonsterVisual(mode);
+      updateBattleHUD();
+      renderBattleRound();
+    }
+
+    function setupMonsterVisual(mode) {
+      let monsterTitle = '詞彙藍史萊姆';
+      let monsterSVG = `
+        <svg viewBox="0 0 120 110" class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md">
+          <ellipse cx="60" cy="98" rx="38" ry="8" fill="rgba(15,23,42,0.18)" />
+          <path d="M60 14 C64 26 98 44 98 72 C98 90 80 96 60 96 C40 96 22 90 22 72 C22 44 56 26 60 14 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="3.5" />
+          <ellipse cx="43" cy="48" rx="7" ry="11" transform="rotate(-20 43 48)" fill="#bae6fd" opacity="0.8" />
+          <circle cx="46" cy="66" r="6.5" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+          <circle cx="47" cy="66" r="3" fill="#0f172a" />
+          <circle cx="74" cy="66" r="6.5" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+          <circle cx="73" cy="66" r="3" fill="#0f172a" />
+          <path d="M44 79 Q60 90 76 79" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+        </svg>
+      `;
+
+      if (currentUnitId === 999) {
+        monsterTitle = '混沌詞彙暗黑大魔王';
+        monsterSVG = `
+          <svg viewBox="0 0 140 120" class="w-28 h-28 sm:w-32 sm:h-32 drop-shadow-lg">
+            <ellipse cx="70" cy="108" rx="46" ry="9" fill="rgba(15,23,42,0.22)" />
+            <path d="M22 44 L8 22 L38 34 Z M118 44 L132 22 L102 34 Z" fill="#be123c" stroke="#4c0519" stroke-width="3" />
+            <path d="M36 30 L28 10 L50 26 Z M104 30 L112 10 L90 26 Z" fill="#fbbf24" stroke="#78350f" stroke-width="2.5" />
+            <circle cx="70" cy="64" r="38" fill="#9f1239" stroke="#4c0519" stroke-width="3.5" />
+            <ellipse cx="55" cy="58" rx="7" ry="5" fill="#fef08a" stroke="#4c0519" stroke-width="2" />
+            <ellipse cx="85" cy="58" rx="7" ry="5" fill="#fef08a" stroke="#4c0519" stroke-width="2" />
+            <path d="M48 78 L58 72 L70 80 L82 72 L92 78" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        `;
+      } else if (currentUnitId === 6) {
+        monsterTitle = '文法雙頭守衛中 Boss';
+        monsterSVG = `
+          <svg viewBox="0 0 130 115" class="w-26 h-26 sm:w-30 sm:h-30 drop-shadow-md">
+            <ellipse cx="65" cy="104" rx="42" ry="8" fill="rgba(15,23,42,0.2)" />
+            <rect x="26" y="34" width="78" height="64" rx="18" fill="#f59e0b" stroke="#92400e" stroke-width="3.5" />
+            <path d="M38 34 L32 16 L50 30 Z M92 34 L98 16 L80 30 Z" fill="#fef3c7" stroke="#92400e" stroke-width="2.5" />
+            <circle cx="48" cy="60" r="7" fill="#ffffff" stroke="#451a03" stroke-width="2" />
+            <circle cx="48" cy="60" r="3" fill="#451a03" />
+            <circle cx="82" cy="60" r="7" fill="#ffffff" stroke="#451a03" stroke-width="2" />
+            <circle cx="82" cy="60" r="3" fill="#451a03" />
+            <path d="M46 80 H84" stroke="#451a03" stroke-width="4" stroke-linecap="round" />
+          </svg>
+        `;
+      } else if (mode === 'retest') {
+        monsterTitle = '錯題封印石像鬼';
+        monsterSVG = `
+          <svg viewBox="0 0 120 110" class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md">
+            <ellipse cx="60" cy="98" rx="36" ry="8" fill="rgba(15,23,42,0.2)" />
+            <path d="M30 88 L38 28 L60 18 L82 28 L90 88 Z" fill="#818cf8" stroke="#3730a3" stroke-width="3.5" />
+            <circle cx="48" cy="52" r="5.5" fill="#fef08a" stroke="#312e81" stroke-width="2" />
+            <circle cx="72" cy="52" r="5.5" fill="#fef08a" stroke="#312e81" stroke-width="2" />
+            <path d="M46 72 Q60 66 74 72" fill="none" stroke="#312e81" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        `;
+      } else if (mode === 'listening_demo') {
+        monsterTitle = '音律小精靈';
+        monsterSVG = `
+          <svg viewBox="0 0 120 110" class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md">
+            <ellipse cx="60" cy="98" rx="32" ry="7" fill="rgba(15,23,42,0.16)" />
+            <path d="M32 54 C12 36 16 68 34 66 Z M88 54 C108 36 104 68 86 66 Z" fill="#fef08a" stroke="#eab308" stroke-width="2.5" />
+            <circle cx="60" cy="58" r="28" fill="#34d399" stroke="#059669" stroke-width="3.5" />
+            <circle cx="50" cy="54" r="4" fill="#064e3b" />
+            <circle cx="70" cy="54" r="4" fill="#064e3b" />
+            <path d="M50 66 Q60 75 70 66" fill="none" stroke="#064e3b" stroke-width="2.8" stroke-linecap="round" />
+          </svg>
+        `;
+      }
+
+      document.getElementById('monster-name').textContent = monsterTitle;
+      document.getElementById('monster-sprite-box').innerHTML = monsterSVG;
+    }
+
+    function updateBattleHUD() {
+      if (!battleState) return;
+      const modeNames = {
+        practice: '⚔️ 平常練習（答錯立即訂正）',
+        exam: currentUnitId === 999 ? '👑 最終大魔王考試 (≥95%)' : '🏆 單元正式考試 (≥90%)',
+        retest: '🔥 嚴格補考特訓（連對 2 次解除）',
+        listening_demo: '🖼️ 圖片情境聽力體驗'
+      };
+      document.getElementById('battle-mode-tag').textContent = modeNames[battleState.mode] || '⚔️ 詞彙戰鬥';
+      document.getElementById('battle-progress-text').textContent = `第 ${battleState.index + 1} / ${battleState.deck.length} 題`;
+      document.getElementById('battle-correct-count').textContent = battleState.correct;
+      document.getElementById('battle-hero-hp').textContent = state.hp;
+      document.getElementById('battle-hero-maxhp').textContent = state.maxHp;
+      document.getElementById('battle-hero-hpbar').style.width = `${Math.max(0, (state.hp / state.maxHp) * 100)}%`;
+
+      document.getElementById('battle-monster-hp').textContent = Math.max(0, battleState.monsterHp);
+      document.getElementById('battle-monster-maxhp').textContent = battleState.monsterMaxHp;
+      document.getElementById('battle-monster-hpbar').style.width = `${Math.max(0, (battleState.monsterHp / battleState.monsterMaxHp) * 100)}%`;
+    }
+
+    function renderBattleRound() {
+      stopAllSpeech();
+      if (battleTimerInterval) { clearInterval(battleTimerInterval); battleTimerInterval = null; }
+
+      const q = battleState.deck[battleState.index];
+      battleState.answered = false;
+      const qBox = document.getElementById('battle-question-box');
+      const fbBox = document.getElementById('battle-feedback-box');
+      fbBox.classList.add('hidden');
+
+      // 魔王考試啟用 25 秒限時作答
+      const timerBox = document.getElementById('battle-timer-box');
+      if (battleState.mode === 'exam' && (currentUnitId === 6 || currentUnitId === 999)) {
+        let sec = 25;
+        timerBox.classList.remove('hidden');
+        document.getElementById('battle-timer').textContent = sec;
+        battleTimerInterval = setInterval(() => {
+          sec--;
+          document.getElementById('battle-timer').textContent = sec;
+          if (sec <= 0) {
+            clearInterval(battleTimerInterval);
+            if (!battleState.answered) handleAnswer(false, '⏱️ 作答超時！');
+          }
+        }, 1000);
+      } else {
+        timerBox.classList.add('hidden');
+      }
+
+      // 題目頂部標籤與（僅在允許題型顯示的）發音鈕
+      let headerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-sky-100 text-sky-800">${q.tag}</span>
+          ${q.allowPreAudio ? `<button onclick="speakEnglish('${q.wordObj.word.replace(/'/g, "\\'")}', 0.88)" class="dq-btn px-3 py-1 bg-sky-500 text-white text-xs">🔊 聆聽單字發音</button>` : ''}
+        </div>
+      `;
+
+      // 圖片情境聽力 (題型 6)
+      if (q.kind === 5 && q.picObj) {
+        qBox.innerHTML = `
+          ${headerHTML}
+          <p class="font-bold text-slate-800 text-sm sm:text-base mb-3">${q.prompt}</p>
+          <div class="mb-4">${getSituationalIllustrationHTML(q.picObj.id)}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
+            ${q.options.map((opt, idx) => `
+              <button onclick="speakEnglish('${opt.hiddenSentence.replace(/'/g, "\\'")}', 0.92)"
+                      class="dq-btn py-2.5 px-3 bg-indigo-500 text-white text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                <span>🔊 播放 (${['A', 'B', 'C'][idx]}) 句</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            ${q.options.map((opt, idx) => `
+              <button onclick="submitChoice(${idx})"
+                      class="dq-btn py-3 px-4 bg-white hover:bg-amber-50 text-slate-800 border-2 border-amber-300 text-sm font-extrabold">
+                ${opt.label}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      // 聽音拼字 Spell (題型 2) 或 詞性文法輸入 (題型 4)
+      if (q.kind === 1 || q.kind === 3) {
+        if (q.kind === 1) {
+          setTimeout(() => speakEnglish(q.wordObj.word, 0.86), 200);
+        }
+        qBox.innerHTML = `
+          ${headerHTML}
+          <div class="font-en font-extrabold text-lg sm:text-xl text-slate-800">${q.prompt}</div>
+          <div class="text-sm font-bold text-slate-600 mt-1">${q.subPrompt}</div>
+          <form onsubmit="event.preventDefault(); submitTextAnswer();" class="mt-4 flex flex-col sm:flex-row gap-2.5">
+            <input id="spell-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
+                   placeholder="請在此輸入完整英文拼字..."
+                   class="font-en font-bold text-lg px-4 py-3 rounded-xl border-2 border-sky-400 focus:outline-none focus:border-amber-500 flex-1 bg-white text-slate-900" />
+            <button type="submit" class="dq-btn px-6 py-3 bg-emerald-500 text-white text-sm sm:text-base">⚔️ 詠唱確認</button>
+          </form>
+        `;
+        setTimeout(() => document.getElementById('spell-input')?.focus(), 100);
+        return;
+      }
+
+      // 四選一題型 (題型 1, 3, 5)
+      qBox.innerHTML = `
+        ${headerHTML}
+        <div class="font-en font-extrabold text-lg sm:text-xl text-slate-800 leading-snug">${q.prompt}</div>
+        <div class="text-xs sm:text-sm font-bold text-slate-600 mt-1">${q.subPrompt}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+          ${q.options.map((opt, idx) => `
+            <button onclick="submitChoice(${idx})"
+                    class="dq-btn p-3.5 bg-white hover:bg-amber-50 text-left text-slate-800 border-2 border-slate-200 hover:border-amber-400 text-sm sm:text-base flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-800 font-extrabold text-xs flex items-center justify-center shrink-0">${['A', 'B', 'C', 'D'][idx]}</span>
+              <span class="font-en font-bold">${opt.label}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function submitChoice(idx) {
+      if (battleState.answered) return;
+      const q = battleState.deck[battleState.index];
+      const chosen = q.options[idx];
+      handleAnswer(chosen.isCorrect, chosen.label);
+    }
+
+    function submitTextAnswer() {
+      if (battleState.answered) return;
+      const q = battleState.deck[battleState.index];
+      const val = (document.getElementById('spell-input')?.value || '').trim();
+      if (!val) return;
+      // Spell 與文法變化必須 100% 拼字完全正確 (忽略前後空白與大小寫)
+      const isCorrect = val.toLowerCase() === q.answerText.toLowerCase();
+      handleAnswer(isCorrect, val);
+    }
+
+    function handleAnswer(isCorrect, userAnswerText) {
+      if (battleState.answered) return;
+      battleState.answered = true;
+      if (battleTimerInterval) { clearInterval(battleTimerInterval); battleTimerInterval = null; }
+
+      const q = battleState.deck[battleState.index];
+      const w = q.wordObj;
+      const fbBox = document.getElementById('battle-feedback-box');
+      const arena = document.getElementById('battle-arena');
+
+      // 初始化該單字學習紀錄
+      if (!state.wordProgress[w.id]) {
+        state.wordProgress[w.id] = { status: 'new', retestStreak: 0, nextReviewDay: state.simDay + 1, interval: 1 };
+      }
+      const prog = state.wordProgress[w.id];
+
+      if (isCorrect) {
+        battleState.correct++;
+        const dmg = state.atk + (state.equippedWeapon ? state.equippedWeapon.power : 0);
+        battleState.monsterHp = Math.max(0, battleState.monsterHp - dmg);
+        playDQSound('hit');
+
+        // 刀光與暴擊數字動畫
+        const slashEl = document.getElementById('battle-slash-fx');
+        const dmgEl = document.getElementById('battle-dmg-fx');
+        slashEl.classList.remove('hidden');
+        slashEl.classList.add('animate-slash');
+        dmgEl.textContent = `-${dmg} CRITICAL!`;
+        dmgEl.classList.remove('hidden');
+        dmgEl.classList.add('animate-dmg');
+        setTimeout(() => {
+          slashEl.classList.add('hidden');
+          dmgEl.classList.add('hidden');
+        }, 700);
+
+        // 更新單字掌握度與補考連對計數
+        if (prog.status === 'retest') {
+          prog.retestStreak = (prog.retestStreak || 0) + 1;
+          if (prog.retestStreak >= 2) {
+            prog.status = 'mastered';
+            prog.interval = 2;
+            prog.nextReviewDay = state.simDay + 2;
+          }
+        } else {
+          prog.status = 'mastered';
+          prog.interval = Math.min(14, (prog.interval || 1) * 2);
+          prog.nextReviewDay = state.simDay + prog.interval;
+        }
+
+        fbBox.className = 'mt-3 p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-400 text-emerald-950';
+        fbBox.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-extrabold text-base text-emerald-700">✅ 命中要害！造成 ${dmg} 點傷害！</div>
+            <button onclick="speakWordLikeMP3(VOCAB_DB.find(x=>x.id===${w.id}))" class="dq-btn px-3 py-1 bg-emerald-600 text-white text-xs">🔊 聆聽完整例句</button>
+          </div>
+          <p class="text-xs sm:text-sm mt-1.5 leading-relaxed">${q.explanation}</p>
+          <div class="mt-3 text-right">
+            <button onclick="nextBattleStep()" class="dq-btn px-5 py-2 bg-emerald-500 text-white text-sm">繼續前進 ▶</button>
+          </div>
+        `;
+      } else {
+        // 答錯：扣血、畫面震動、自動加入私中嚴格補考清單
+        state.hp = Math.max(5, state.hp - 18);
+        playDQSound('hurt');
+        arena.classList.add('animate-shake');
+        setTimeout(() => arena.classList.remove('animate-shake'), 400);
+
+        prog.status = 'retest';
+        prog.retestStreak = 0;
+
+        fbBox.className = 'mt-3 p-4 rounded-2xl border-2 bg-rose-50 border-rose-400 text-rose-950';
+        fbBox.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-extrabold text-base text-rose-700">❌ 攻擊偏離！你的回答：「${userAnswerText}」</div>
+            <button onclick="speakWordLikeMP3(VOCAB_DB.find(x=>x.id===${w.id}))" class="dq-btn px-3 py-1 bg-rose-600 text-white text-xs">🔊 聽正確發音訂正</button>
+          </div>
+          <p class="text-xs sm:text-sm mt-1.5 leading-relaxed">${q.explanation}</p>
+          <div class="mt-1.5 text-xs font-extrabold text-rose-700">⚠️ 已自動將「${w.word}」加入補考修練塔（需在不同回合連續答對 2 次才解除）！</div>
+          <div class="mt-3 text-right">
+            <button onclick="nextBattleStep()" class="dq-btn px-5 py-2 bg-rose-500 text-white text-sm">記住了，下一題 ▶</button>
+          </div>
+        `;
+      }
+
+      fbBox.classList.remove('hidden');
+      updateBattleHUD();
+      updateHUD();
+      saveGameProgress();
+    }
+
+    function nextBattleStep() {
+      stopAllSpeech();
+      battleState.index++;
+      if (battleState.index >= battleState.deck.length) {
+        finishBattle();
+      } else {
+        renderBattleRound();
+        updateBattleHUD();
+      }
+    }
+
+    function finishBattle() {
+      stopAllSpeech();
+      const total = battleState.deck.length;
+      const correct = battleState.correct;
+      const rate = Math.round((correct / total) * 100);
+      const reqRate = currentUnitId === 999 ? 95 : 90;
+
+      if (battleState.mode === 'exam') {
+        if (rate >= reqRate) {
+          playDQSound('fanfare');
+          const rewardGold = currentUnitId === 999 ? 500 : (currentUnitId === 6 ? 250 : 120);
+          state.gold += rewardGold;
+          state.level += 1;
+          if (!state.clearedUnits.includes(currentUnitId)) {
+            state.clearedUnits.push(currentUnitId);
+          }
+          updateHUD();
+          saveGameProgress();
+          renderStageCards();
+          renderWorldMap();
+          showModal('🎉 關卡考試合格通關！', `
+            正確率：<b class="text-emerald-600 text-lg">${rate}%</b>（達標門檻 ${reqRate}%）<br>
+            獲得通關賞金：<b class="text-amber-600">+${rewardGold} G</b> ｜ 勇者等級提升至 <b>Lv.${state.level}</b>！
+          `, () => switchScreen('world'));
+        } else {
+          playDQSound('hurt');
+          saveGameProgress();
+          showModal('📜 私立中學嚴格考驗：未達及格標準', `
+            本次正確率僅 <b class="text-rose-600 text-lg">${rate}%</b>（本關要求至少 <b>${reqRate}%</b>）。<br>
+            未通過不得開啟下一關！錯題已全數送入「補考修練塔」，請先複習並完成補考後再戰！
+          `, () => switchScreen('tower'));
+        }
+      } else {
+        const rewardGold = correct * 12;
+        state.gold += rewardGold;
+        playDQSound('coin');
+        updateHUD();
+        saveGameProgress();
+        showModal('⚔️ 特訓戰鬥結束！', `
+          本次答對 <b>${correct} / ${total}</b> 題（正確率 ${rate}%）<br>
+          獲得訓練賞金：<b class="text-amber-600">+${rewardGold} G</b>！
+        `, () => switchScreen(battleState.mode === 'retest' ? 'tower' : 'world'));
+      }
+    }
+
+    function exitBattleConfirm() {
+      stopAllSpeech();
+      if (battleTimerInterval) { clearInterval(battleTimerInterval); battleTimerInterval = null; }
+      switchScreen('world');
+    }
+
+    // =========================================================================
+    // 7. 嚴格補考與間隔複習修練塔 & 商店
+    // =========================================================================
+    function renderTower() {
+      document.getElementById('tower-sim-day').textContent = state.simDay;
+      const retestEl = document.getElementById('retest-list-container');
+      const srsEl = document.getElementById('srs-list-container');
+
+      const retestEntries = Object.entries(state.wordProgress).filter(([_, p]) => p.status === 'retest');
+      if (retestEntries.length === 0) {
+        retestEl.innerHTML = `<div class="p-3 rounded-xl bg-white text-xs font-bold text-emerald-700 border border-emerald-200">✨ 目前沒有待補考錯題，太棒了！</div>`;
+      } else {
+        retestEl.innerHTML = retestEntries.map(([id, p]) => {
+          const w = VOCAB_DB.find(x => x.id === Number(id));
+          if (!w) return '';
+          return `
+            <div class="p-2.5 rounded-xl bg-white border border-rose-200 flex items-center justify-between">
+              <div>
+                <span class="font-en font-extrabold text-rose-700">${w.word}</span>
+                <span class="text-xs text-slate-600 ml-1.5">${w.zh} (${w.grammarType}: ${w.grammarAnswer})</span>
+              </div>
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">連對進度 ${p.retestStreak || 0}/2</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const masteredEntries = Object.entries(state.wordProgress).filter(([_, p]) => p.status === 'mastered');
+      if (masteredEntries.length === 0) {
+        srsEl.innerHTML = `<div class="p-3 rounded-xl bg-white text-xs font-bold text-slate-500 border border-sky-200">尚未有已掌握單字，快去挑戰關卡吧！</div>`;
+      } else {
+        srsEl.innerHTML = masteredEntries.map(([id, p]) => {
+          const w = VOCAB_DB.find(x => x.id === Number(id));
+          if (!w) return '';
+          const due = state.simDay >= p.nextReviewDay;
+          return `
+            <div class="p-2.5 rounded-xl bg-white border ${due ? 'border-amber-400 bg-amber-50' : 'border-sky-200'} flex items-center justify-between">
+              <div>
+                <span class="font-en font-extrabold text-sky-800">${w.word}</span>
+                <span class="text-xs text-slate-600 ml-1.5">${w.zh}</span>
+              </div>
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${due ? 'bg-amber-400 text-slate-900' : 'bg-sky-100 text-sky-800'}">
+                ${due ? '⏰ 今日到期需複習！' : `第 ${p.nextReviewDay} 天複習`}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function simulateNextDay() {
+      state.simDay += 1;
+      let dueCount = 0;
+      Object.entries(state.wordProgress).forEach(([id, p]) => {
+        if (p.status === 'mastered' && state.simDay >= p.nextReviewDay) {
+          p.status = 'retest';
+          p.retestStreak = 1; // 間隔複習到期，需再測對 1 次確認未遺忘
+          dueCount++;
+        }
+      });
+      updateHUD();
+      renderTower();
+      saveGameProgress();
+      showModal('📅 艾賓浩斯遺忘曲線推進 +1 天', `目前來到冒險第 <b>${state.simDay}</b> 天！<br>共有 <b>${dueCount}</b> 個已學會的單字到達複習週期，已自動排入補考修練塔以防遺忘。`);
+    }
+
+    function renderShop() {
+      document.getElementById('shop-gold').textContent = state.gold;
+      const grid = document.getElementById('shop-items-grid');
+      grid.innerHTML = SHOP_ITEMS.map(item => {
+        const owned = state.ownedItems.includes(item.id);
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 border-2 border-amber-200 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-3xl">${item.icon}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">${item.price} G</span>
+              </div>
+              <div class="font-extrabold text-base text-slate-800 mt-2">${item.name}</div>
+              <p class="text-xs text-slate-600 mt-1">${item.desc}</p>
+            </div>
+            <button onclick="buyItem('${item.id}')"
+                    class="dq-btn w-full py-2 text-xs sm:text-sm ${owned && item.type !== 'consumable' ? 'bg-emerald-500 text-white' : 'bg-amber-400 text-slate-900'}">
+              ${owned && item.type !== 'consumable' ? '✅ 已裝備持有' : `💰 購買 (${item.price} G)`}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buyItem(itemId) {
+      const item = SHOP_ITEMS.find(i => i.id === itemId);
+      if (!item) return;
+      if (item.type !== 'consumable' && state.ownedItems.includes(item.id)) {
+        showModal('⚔️ 已持有此裝備', `你已經裝備了「${item.name}」！`);
+        return;
+      }
+      if (state.gold < item.price) {
+        showModal('💰 金幣不足', `購買「${item.name}」需要 <b>${item.price} G</b>，快去通關贏取賞金吧！`);
+        return;
+      }
+      state.gold -= item.price;
+      playDQSound('coin');
+      if (item.type === 'weapon') {
+        state.ownedItems.push(item.id);
+        state.equippedWeapon = item;
+      } else if (item.type === 'armor') {
+        state.ownedItems.push(item.id);
+        state.equippedArmor = item;
+        state.maxHp += item.hpBonus;
+        state.hp = state.maxHp;
+      } else if (item.type === 'consumable') {
+        state.hp = Math.min(state.maxHp, state.hp + item.heal);
+      }
+      updateHUD();
+      renderShop();
+      saveGameProgress();
+      showModal('✨ 購買成功！', `已獲得並套用「<b>${item.name}</b>」！`);
+    }
+
+    // =========================================================================
+    // 8. 畫面切換、HUD 更新、雲端存檔橋接與通用視窗
+    // =========================================================================
+    function saveGameProgress() {
+      if (typeof window.syncStateToCloud === 'function') {
+        window.syncStateToCloud();
+      }
+    }
+
+    window.getGameState = function () {
+      return state;
+    };
+
+    window.applyLoadedGameState = function (loaded) {
+      if (!loaded || typeof loaded !== 'object') return;
+      state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), loaded);
+      updateHUD();
+      selectNode(currentUnitId);
+      renderStageCards();
+      renderWorldMap();
+      if (!document.getElementById('screen-tower').classList.contains('hidden')) renderTower();
+      if (!document.getElementById('screen-shop').classList.contains('hidden')) renderShop();
+    };
+
+    function openHeroAccountModal() {
+      stopAllSpeech();
+      document.getElementById('account-modal').classList.remove('hidden');
+    }
+
+    function closeHeroAccountModal() {
+      document.getElementById('account-modal').classList.add('hidden');
+    }
+
+    function switchScreen(screenName) {
+      stopAllSpeech();
+      if (battleTimerInterval) { clearInterval(battleTimerInterval); battleTimerInterval = null; }
+
+      ['world', 'dojo', 'battle', 'tower', 'shop'].forEach(s => {
+        const el = document.getElementById(`screen-${s}`);
+        if (el) el.classList.toggle('hidden', s !== screenName);
+      });
+
+      if (screenName === 'world') renderWorldMap();
+      if (screenName === 'tower') renderTower();
+      if (screenName === 'shop') renderShop();
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-level').textContent = `Lv.${state.level} 詞彙勇者`;
+      document.getElementById('hud-hp').textContent = state.hp;
+      document.getElementById('hud-maxhp').textContent = state.maxHp;
+      document.getElementById('hud-gold').textContent = state.gold;
+
+      const masteredCount = Object.values(state.wordProgress).filter(p => p.status === 'mastered').length;
+      const retestCount = Object.values(state.wordProgress).filter(p => p.status === 'retest').length;
+      document.getElementById('hud-mastered').textContent = masteredCount;
+
+      const badge = document.getElementById('hud-retest-badge');
+      if (retestCount > 0) {
+        badge.textContent = retestCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      document.getElementById('hud-hero-avatar').innerHTML = `<span class="text-2xl">🧙‍♂️</span>`;
+    }
+
+    function showModal(title, htmlBody, onClose = null) {
+      const modal = document.getElementById('custom-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlBody;
+      const actions = document.getElementById('modal-actions');
+      actions.innerHTML = '';
+      const btn = document.createElement('button');
+      btn.className = 'dq-btn px-6 py-2 bg-sky-500 text-white text-sm';
+      btn.textContent = '確定';
+      btn.onclick = () => {
+        modal.classList.add('hidden');
+        if (onClose) onClose();
+      };
+      actions.appendChild(btn);
+      modal.classList.remove('hidden');
+    }
+
+    // 視窗載入與尺寸自適應重繪
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('screen-world').classList.contains('hidden')) {
+        renderWorldMap();
+      }
+    });
+
+    window.onload = function () {
+      updateHUD();
+      selectNode(1);
+      renderWorldMap();
+    };
+  </script>
+</body>
+</html>
